@@ -2,12 +2,12 @@
 
 A companion for Margin. It turns the sentence graph into a row of buttons. Click a bar and that sentence is selected.
 
-Version 0.5.1, requires PopClip 2026.7.1 or newer. Deutsche Fassung: [Readme.de.md](Readme.de.md)
+Version 0.6, requires PopClip 2026.7.1 or newer. Deutsche Fassung: [Readme.de.md](Readme.de.md)
 
 ## What it does
 
 1. In an editable text field, select a paragraph or a whole draft.
-2. Click **Margin Map**. The bar turns into a row of buttons, one per sentence, drawn as the same bars Margin shows: `▁▂▄▁▁█▂`. The height of a bar is the length of its sentence.
+2. Click **Margin Map**. The bar turns into a row of buttons, one per sentence, drawn as the same bars Margin shows: `▁▂▄▁▁█▂`. The height of a bar is the length of its sentence. Hold the pointer over a bar to see the word count of its sentence, for a group of sentences the count of the longest one.
 3. Click a bar. The selection jumps to that sentence and covers exactly that sentence.
 
 The tall bars are the long sentences, so the usual use is: find the `█`, click it, rewrite the sentence.

@@ -8,7 +8,7 @@
 // entitlements: [dynamic]
 
 import { bar, groupSentences, sentenceSpans } from "./analyze.ts";
-import { languageFrom, t } from "./i18n.ts";
+import { languageFrom, plural, t } from "./i18n.ts";
 import type { Lang, MessageKey } from "./i18n.ts";
 import { selectionKeys, withPauses } from "./select.ts";
 
@@ -244,11 +244,18 @@ function population(input: Input, opts: MapOptions, context: Context): Action[] 
   const sentences = sentenceSpans(input.text);
   if (sentences.length < MIN_SENTENCES) return [];
   const groups = groupSentences(sentences, MAX_BARS);
+  const lang = langOf(opts);
   return [
     {
       title: "Margin Map",
       icon: "symbol:chart.bar.xaxis",
-      submenu: groups.map((group, bucket) => ({ title: bar(group.words), code: jumpTo(bucket) })),
+      // The bar is the icon, so PopClip shows the title as a tooltip: the word count of the
+      // longest sentence of the group, which is also the sentence the click selects.
+      submenu: groups.map((group, bucket) => ({
+        title: plural(lang, "word", group.words),
+        icon: bar(group.words),
+        code: jumpTo(bucket),
+      })),
     },
   ];
 }

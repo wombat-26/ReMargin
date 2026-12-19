@@ -279,12 +279,26 @@ test("hidden in the apps on the list, by name or by bundle identifier", () => {
   assert.equal(ask("Claude Code", claude).length, 1, "a name has to match completely");
 });
 
-test("one button per bar, titled with the sparkline glyphs", () => {
+test("one button per bar: the glyph is the icon, the word count is the tooltip title", () => {
   const [folder] = population(text);
+  const words = sentenceSpans(text).map((s) => s.words);
   assert.equal(folder.title, "Margin Map");
   assert.equal(folder.icon, "symbol:chart.bar.xaxis");
-  assert.equal(folder.submenu.map((a) => a.title).join(""), sparkline(sentenceSpans(text).map((s) => s.words)));
+  assert.equal(folder.submenu.map((a) => a.icon).join(""), sparkline(words));
+  assert.deepEqual(
+    folder.submenu.map((a) => a.title),
+    words.map((n) => (n === 1 ? "1 word" : `${n} words`)),
+  );
   assert.equal(folder.submenu.length, 3);
+});
+
+test("a grouped bar names the word count of its longest sentence", () => {
+  const many = Array.from({ length: 50 }, (_, i) => `${"Wort ".repeat(i + 1)}Ende.`).join(" ");
+  const [folder] = population(many);
+  const spans = sentenceSpans(many);
+  const groups = groupSentences(spans, 20);
+  assert.equal(folder.submenu.length, groups.length);
+  folder.submenu.forEach((item, i) => assert.equal(item.title, `${groups[i].words} words`));
 });
 
 test("a click selects its sentence", async () => {

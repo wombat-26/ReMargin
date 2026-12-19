@@ -15,13 +15,16 @@ import {
   AUDIENCES,
   buildSystemPrompt,
   buildUserContent,
+  detectNoteStyle,
   hashText,
   keyText,
   LENSES,
   MODES,
+  onlyAbout,
   parseFindings,
   quotesMatch,
   replySnippet,
+  withFindingNotes,
   withInlineNotes,
   withoutNotes,
 } from "./review.ts";
@@ -399,24 +402,48 @@ const copyChecklist = guarded(async (input, opts) => {
 });
 
 /**
- * Mark every undefined abbreviation at its first use, the note right at the term. Local, no
- * request. Text that cannot be edited, such as a chat transcript or a web page, cannot take a
- * paste; the app's Cut command tells (Paste does not: it is off when the clipboard is empty,
- * and on for static text in Chromium and Electron apps). Then the result goes to the clipboard.
+ * Notes in the text, in one go. Every undefined abbreviation is marked at its first use, and
+ * every finding of the review at the phrase it quotes, or on a line at the end when it quotes
+ * nothing. Asks the model like a click on Margin does, and reuses its answer when the text
+ * was reviewed a moment ago. Selections too short to review get the abbreviation notes only.
+ * A finding that quotes nothing but a marked abbreviation is not repeated.
  */
 const annotate = guarded(async (input, opts, context) => {
   const text = input.text;
-  const terms = undefinedAbbreviations(withoutNotes(text), knownAbbreviations(opts));
   const style = String(opts.notestyle ?? "auto") as NoteStyle;
-  const marked =
+  const resolved = style === "auto" ? detectNoteStyle(text) : style;
+  const terms = undefinedAbbreviations(withoutNotes(text), knownAbbreviations(opts));
+  const findings = keyText(text).length >= MIN_DRAFT_CHARS ? await findingsFor(text, opts) : [];
+  if (findings === null) return;
+  const withTerms =
     terms.length > 0
-      ? withInlineNotes(text, terms.map((term) => ({ term, note: say(opts, "undefinedNote") })), style, firstUse)
+      ? withInlineNotes(text, terms.map((term) => ({ term, note: say(opts, "undefinedNote") })), resolved, firstUse)
       : null;
+  const open = findings.filter((finding) => !onlyAbout(finding, terms));
+  const withFindings = withFindingNotes(withTerms ?? text, open, resolved);
+  const marked = withFindings?.text ?? withTerms;
   if (marked === null) {
-    popclip.showText(say(opts, "noUndefined"));
+    popclip.showText(say(opts, terms.length + findings.length > 0 ? "alreadyAnnotated" : "nothingToFlag"));
     return;
   }
-  trace("annotate", terms.length, "undefined abbreviations");
+  trace("annotate", terms.length, "abbreviations,", open.length, "findings");
+  await deliver(marked, opts, context);
+});
+
+/**
+ * Put annotated text where the user can use it. Formatted text (Pages, TextEdit, Word, mail): a
+ * paste of plain text over the selection gives all of it the style of its first character, so a
+ * heading turns the whole paragraph into one. Text that cannot be edited, such as a chat
+ * transcript or a web page, cannot take a paste either; the app's Cut command tells (Paste
+ * does not: it is off when the clipboard is empty, and on for static text in Chromium and
+ * Electron apps). In both cases nothing is replaced and the text goes to the clipboard.
+ */
+async function deliver(marked: string, opts: MarginOptions, context: Context | undefined): Promise<void> {
+  if (context?.hasFormatting === true) {
+    await popclip.copyText(marked, { notify: false });
+    popclip.showText(say(opts, "annotationCopiedFormatted"));
+    return;
+  }
   const readOnly = typeof context?.canCut === "boolean" ? !context.canCut : context?.canPaste === false;
   if (readOnly) {
     await popclip.copyText(marked, { notify: false });
@@ -424,7 +451,7 @@ const annotate = guarded(async (input, opts, context) => {
     return;
   }
   await popclip.pasteText(marked);
-});
+}
 
 defineExtension<MarginOptions>({
   options,

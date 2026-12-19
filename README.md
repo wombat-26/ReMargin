@@ -10,7 +10,7 @@ Both ship in English and German. Deutsche Anleitungen: [Margin](Margin.popclipex
 ## What you need
 
 - A Mac with [PopClip](https://www.popclip.app) 2026.7.1 or newer. It was tested with the Setapp edition.
-- For Margin findings: a Claude API key from the Claude Console. Each user pays for their own use. The local readout, Annotate, and Margin Map work without a key.
+- For Margin findings: a Claude API key from the Claude Console. Each user pays for their own use. The local readout and Margin Map work without a key.
 - For Margin Map: PopClip must have the Accessibility permission in System Settings > Privacy & Security, because it presses arrow keys for you.
 
 ## Install
@@ -52,7 +52,7 @@ Right-click (or Control-click) the Margin button for three more actions:
 
 | Entry | What it does |
 |---|---|
-| Annotate | Marks every undefined abbreviation at its first use, for example `[RBAC – TODO: abbreviation not defined]`. Local, no request. In text that cannot be edited, the result goes to the clipboard. |
+| Annotate | Puts a note in the text for every undefined abbreviation, at its first use (`[RBAC – TODO: abbreviation not defined]`), and for every finding of the review, at the phrase it quotes or, when it quotes nothing, on a line at the end. A finding that only repeats an abbreviation note is left out. It asks the model like a click on Margin does, so it needs the API key; a selection too short to review gets the abbreviation notes only. In text that cannot be edited, and in formatted text (TextEdit with rich text, Pages, Word), nothing is replaced and the annotated text goes to the clipboard as plain text, so headings and bold keep their style. |
 | Copy checklist | Copies all findings as a Markdown checklist (`- [ ] …`), ready to paste into a review comment. |
 | Readout | The local readout. Same as Option-click. |
 
@@ -119,7 +119,7 @@ It needs at least two sentences and at most 8,000 characters. With a single sent
 | `Model "..." not found` | Fix the **Model** setting, or reset it to `claude-haiku-5-5`. |
 | `The model used up its output limit` or `returned no text` | Claude models think before they answer, and the thinking counts toward the output limit. Try again, or select less text. |
 | `Network error` | The Mac cannot reach api.anthropic.com. Check the connection, VPN, or firewall. |
-| Annotate changes nothing | The selection cannot be edited, for example a chat transcript or a web page. Margin then puts the annotated text on the clipboard and says so. |
+| Annotate changes nothing | The selection cannot be edited, for example a chat transcript or a web page, or it is formatted text (TextEdit, Pages, Word), where a paste would flatten the formatting. Margin then puts the annotated text on the clipboard and says so. |
 | Margin Map selects the wrong text | Set **Move by** to **Characters**. If it is still off, set **Key speed** to **Careful**. |
 | Margin Map selects in the paragraph above, in a chat or reading app | The text there is static. Add the app to **Hide in these apps**. |
 | Margin Map does nothing | Set **Send keys to** to **The frontmost app**, then **Hardware level**. Check the Accessibility permission for PopClip. |
@@ -134,8 +134,8 @@ The Setapp edition may use a different preference domain, for example `com.pilot
 
 ## Privacy
 
-- The readout, Annotate, and Margin Map run entirely on your Mac. Margin Map has no network access.
-- Margin sends the selected text to the Claude API (Anthropic) only when you click Margin or choose **Copy checklist**.
+- The readout and Margin Map run entirely on your Mac. Margin Map has no network access.
+- Margin sends the selected text to the Claude API (Anthropic) only when you click Margin or choose **Annotate** or **Copy checklist**.
 - The API key is stored in the keychain. Findings stay in memory for half an hour at most and are gone when PopClip quits.
 
 ## Project layout
@@ -168,10 +168,12 @@ The tests need Node 22.18 or newer, which strips TypeScript types natively. The 
 
 | Version | Change |
 |---|---|
+| Margin 1.3 | **Annotate** now does both: it notes every undefined abbreviation and every finding of the review, each at the phrase it quotes, so the menu stays at three entries. In formatted text (TextEdit, Pages, Word) nothing is replaced any more, the annotated plain text goes to the clipboard, so headings keep their style. |
 | Margin 1.2 | New default focus **General** (gaps, clarity, jargon). The result names the focus in its first line and points to Copy checklist in its last. |
 | Margin 1.1 | New focus **Fact check**: points at claims to verify. |
 | Margin 1.0 | Slimmed down to PopClip's one-click pattern. One click shows all findings at once. The menu has three entries: Annotate, Copy checklist, Readout. Removed: paging, Ignore, the Focus… and More… menus, Compare, Test connection, Start over, the large type setting, and Mistral. The focus is a setting. |
 | Margin 0.3 to 0.9.1 | Development versions: findings one at a time, Diátaxis and further focuses, quote check, a trial with Mistral as a second provider. |
+| Margin Map 0.6 | A bar shows the word count of its sentence when the pointer rests on it. |
 | Margin Map 0.5.1 | Appears whenever the app can cut the selection. Before, it was missing in text fields whenever the clipboard was empty or held something the app cannot paste. |
 | Margin Map 0.5 | **Move by: Find** (experimental) selects a sentence with the app's own Find, in a fixed handful of key presses. |
 | Margin Map 0.4 | **Hide in these apps** (Claude by default), because static text cannot be selected with arrow keys. |

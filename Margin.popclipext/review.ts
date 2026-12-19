@@ -536,6 +536,91 @@ export function withInlineNotes(
   return result;
 }
 
+/** The phrases a finding quotes from the draft: before any arrow, shortened at "…". */
+export function quotedPhrases(finding: string): string[] {
+  const claim = finding.split(/→|->|=>/)[0];
+  const phrases: string[] = [];
+  for (const match of claim.matchAll(QUOTED)) {
+    for (const part of match[1].split(/…|\.\.\./)) {
+      const phrase = part.trim();
+      if (phrase.length >= 2) phrases.push(phrase);
+    }
+  }
+  return phrases;
+}
+
+/** Where a phrase stands in the text, ignoring case. -1 if it is not there. */
+function locatePhrase(text: string, phrase: string): number {
+  const lower = text.toLowerCase();
+  if (lower.length === text.length) return lower.indexOf(phrase.toLowerCase());
+  return text.indexOf(phrase);
+}
+
+/** Characters that would break one of the three marker syntaxes if they sat inside a marked phrase. */
+const UNSAFE_IN_MARK = /[\[\]<>#\n]/;
+
+/** True if the text already carries a note for this finding, however its characters were adjusted. */
+function alreadyNoted(text: string, finding: string): boolean {
+  const oneLine = finding.replace(/\s+/g, " ").trim();
+  return [oneLine, noBrackets(oneLine), oneLine.replace(/\]/g, ")"), oneLine.replace(/-{2,}/g, "–")].some((variant) =>
+    text.includes(`TODO: ${variant}`),
+  );
+}
+
+/**
+ * True if a finding only repeats what a note on one of these terms says already: it quotes
+ * nothing but those terms. Then the note on the term is enough.
+ */
+export function onlyAbout(finding: string, terms: string[]): boolean {
+  const phrases = quotedPhrases(finding);
+  return phrases.length > 0 && phrases.every((phrase) => terms.includes(phrase));
+}
+
+export interface FindingNotes {
+  text: string;
+  /** Findings marked at the phrase they quote. */
+  inline: number;
+  /** Findings that quote nothing to mark, as note lines at the end. */
+  appended: number;
+}
+
+/**
+ * The selection with every finding noted: at the phrase it quotes, or, when it quotes nothing
+ * that can be marked, as a note line at the end. A finding that has a note already is skipped,
+ * so a second run adds nothing. Returns null if nothing was added.
+ */
+export function withFindingNotes(selection: string, findings: string[], style: NoteStyle): FindingNotes | null {
+  const resolved = style === "auto" ? detectNoteStyle(selection) : style;
+  const placed: Array<{ at: number; length: number; note: string }> = [];
+  const loose: string[] = [];
+  for (const finding of findings) {
+    if (alreadyNoted(selection, finding)) continue;
+    let done = false;
+    for (const phrase of quotedPhrases(finding)) {
+      if (UNSAFE_IN_MARK.test(phrase)) continue;
+      const at = locatePhrase(selection, phrase);
+      if (at < 0 || alreadyMarked(selection, at)) continue;
+      if (placed.some((item) => at < item.at + item.length && at + phrase.length > item.at)) continue;
+      placed.push({ at, length: phrase.length, note: finding });
+      done = true;
+      break;
+    }
+    if (!done) loose.push(finding);
+  }
+  if (placed.length === 0 && loose.length === 0) return null;
+  let result = selection;
+  // From the back, so earlier offsets stay valid.
+  for (const { at, length, note } of [...placed].sort((a, b) => b.at - a.at)) {
+    result = result.slice(0, at) + formatInlineNote(result.slice(at, at + length), note, resolved) + result.slice(at + length);
+  }
+  if (loose.length > 0) {
+    const trailing = result.match(/\s*$/)?.[0] ?? "";
+    const body = result.slice(0, result.length - trailing.length);
+    result = `${body}\n${loose.map((finding) => formatNote(finding, resolved)).join("\n")}${trailing}`;
+  }
+  return { text: result, inline: placed.length, appended: loose.length };
+}
+
 /** True if a finding names the term as a word of its own. */
 export function mentions(finding: string, term: string): boolean {
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

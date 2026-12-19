@@ -2,12 +2,12 @@
 
 Eine Ergänzung zu Margin. Sie macht aus der Satzgrafik eine Reihe von Schaltflächen. Ein Klick auf einen Balken markiert diesen Satz.
 
-Version 0.5.1, benötigt PopClip 2026.7.1 oder neuer. English version: [Readme.md](Readme.md)
+Version 0.6, benötigt PopClip 2026.7.1 oder neuer. English version: [Readme.md](Readme.md)
 
 ## Was Margin Map macht
 
 1. In einem bearbeitbaren Textfeld einen Absatz oder einen ganzen Entwurf markieren.
-2. Auf **Margin Map** klicken. Die Leiste zeigt eine Reihe von Schaltflächen, eine pro Satz, gezeichnet als dieselben Balken wie in Margin: `▁▂▄▁▁█▂`. Die Höhe eines Balkens entspricht der Länge seines Satzes.
+2. Auf **Margin Map** klicken. Die Leiste zeigt eine Reihe von Schaltflächen, eine pro Satz, gezeichnet als dieselben Balken wie in Margin: `▁▂▄▁▁█▂`. Die Höhe eines Balkens entspricht der Länge seines Satzes. Mit dem Mauszeiger über einem Balken erscheint die Wortzahl seines Satzes, bei einer Gruppe von Sätzen die des längsten.
 3. Auf einen Balken klicken. Die Auswahl springt zu diesem Satz und umfasst genau diesen Satz.
 
 Die hohen Balken sind die langen Sätze. Der übliche Ablauf: das `█` finden, anklicken, den Satz überarbeiten.

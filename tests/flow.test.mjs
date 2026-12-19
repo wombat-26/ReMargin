@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import axios from "axios";
-import { parseFindings, quotesMatch, detectNoteStyle, withNote, keyText, hashText, forDisplay, buildSystemPrompt, buildUserContent, formatInlineNote, withInlineNotes, withoutNotes, mentions } from "../Margin.popclipext/review.ts";
+import { parseFindings, quotesMatch, detectNoteStyle, withNote, keyText, hashText, forDisplay, buildSystemPrompt, buildUserContent, formatInlineNote, withInlineNotes, withoutNotes, mentions, withFindingNotes, quotedPhrases, onlyAbout } from "../Margin.popclipext/review.ts";
 import { firstUse } from "../Margin.popclipext/analyze.ts";
 
 // ---- PopClip environment mock -------------------------------------------
@@ -335,16 +335,16 @@ test("copy checklist: Markdown tasks on the clipboard, from the cache when there
   assert.equal(copied.length, copies);
 });
 
-test("annotate marks undefined abbreviations at the term, locally, and copies where it cannot paste", async () => {
+test("annotate marks undefined abbreviations at the term and copies where it cannot paste", async () => {
+  reply = () => body([]);
   const text = "With RBAC, admins grant rights to the tenant. Later, SSO signs users in. RBAC roles are cached.";
   const marked = "With [RBAC – TODO: abbreviation not defined], admins grant rights to the tenant. Later, [SSO – TODO: abbreviation not defined] signs users in. RBAC roles are cached.";
-  const before = requests.length;
   await sub["Annotate"](input(text), opts, { canPaste: false, canCut: true });
   assert.equal(pasted.at(-1), marked);
   await sub["Annotate"](input(marked), opts, {});
-  assert.equal(last(), "No undefined abbreviations to annotate.");
+  assert.equal(last(), "All findings are already noted in the text.");
   await sub["Annotate"](input(text), { ...opts, known: "RBAC, SSO" }, {});
-  assert.equal(last(), "No undefined abbreviations to annotate.");
+  assert.equal(last(), "Nothing to flag.");
   const md = "## Access\n\nWith RBAC, admins grant rights to the tenant and to every user of it.";
   await sub["Annotate"](input(md), { ...opts, language: "de" }, {});
   assert.equal(pasted.at(-1), md.replace("With RBAC", "With <mark>RBAC</mark><!-- TODO: Abkürzung nicht definiert -->"));
@@ -354,7 +354,98 @@ test("annotate marks undefined abbreviations at the term, locally, and copies wh
   assert.equal(pasted.length, pastes);
   assert.deepEqual(copied.at(-1), { text: marked, options: { notify: false } });
   assert.equal(last(), "This text cannot be edited here. The text with the annotation is on the clipboard.");
-  assert.equal(requests.length, before, "annotate never asks the API");
+  // Formatted text (TextEdit, Pages, Word): a paste would give all of it the style of its
+  // first character, a heading say. Nothing is replaced; the plain text goes to the clipboard.
+  await sub["Annotate"](input(text), opts, { canPaste: true, canCut: true, hasFormatting: true });
+  assert.equal(pasted.length, pastes, "no paste into formatted text");
+  assert.deepEqual(copied.at(-1), { text: marked, options: { notify: false } });
+  assert.equal(last(), "Your formatting stays as it is. The text with the annotations is on the clipboard as plain text.");
+  await sub["Annotate"](input(text), { ...opts, language: "de" }, { canCut: true, hasFormatting: true });
+  assert.equal(last(), "Deine Formatierung bleibt unverändert. Der Text mit den Anmerkungen liegt als Klartext in der Zwischenablage.");
+  // A plain-text editor reports no formatting and still gets the paste.
+  await sub["Annotate"](input(text), opts, { canCut: true, hasFormatting: false });
+  assert.equal(pasted.at(-1), marked);
+});
+
+test("annotate findings: each note at the phrase it quotes, the rest at the end", () => {
+  const text = "Create kronos.env in the root. Reload the policy at the PDP.\nThen restart kronosd.";
+  const findings = [
+    "Step order: the restart should come before the reload.",
+    'The file "kronos.env" has no content and no named directory.',
+    'The "PDP" is never explained.',
+  ];
+  const result = withFindingNotes(text, findings, "plain");
+  assert.equal(
+    result.text,
+    'Create [kronos.env – TODO: The file "kronos.env" has no content and no named directory.] in the root. ' +
+      'Reload the policy at the [PDP – TODO: The "PDP" is never explained.].\n' +
+      "Then restart kronosd.\n[TODO: Step order: the restart should come before the reload.]",
+  );
+  assert.equal(result.inline, 2);
+  assert.equal(result.appended, 1);
+  assert.equal(withoutNotes(result.text), text, "the notes come off again");
+  assert.equal(keyText(result.text), keyText(text), "the cache key survives the notes");
+  assert.equal(withFindingNotes(result.text, findings, "plain"), null, "a second run adds nothing");
+  // The other two syntaxes, and the quote is found whatever its case.
+  const md = withFindingNotes("## Setup\n\nCreate the File Kronos.env first.", ['"kronos.env" is not explained.'], "auto");
+  assert.equal(md.text, "## Setup\n\nCreate the File <mark>Kronos.env</mark><!-- TODO: \"kronos.env\" is not explained. --> first.");
+  assert.equal(withoutNotes(md.text), "## Setup\n\nCreate the File Kronos.env first.");
+  const adoc = withFindingNotes("= Setup\n\nCreate kronos.env first.", ['"kronos.env" is not explained.'], "auto");
+  assert.equal(adoc.text, '= Setup\n\nCreate ##kronos.env##footnote:[TODO: "kronos.env" is not explained.] first.');
+  // Two findings on one phrase: the first marks it, the second goes to the end. Brackets in a phrase are not marked.
+  const two = withFindingNotes("Use the tenant ID.", ['"tenant" is undefined.', 'The "tenant ID" is not shown.'], "plain");
+  assert.equal(two.inline, 1);
+  assert.equal(two.appended, 1);
+  assert.equal(withoutNotes(two.text), "Use the tenant ID.");
+  const bracket = withFindingNotes("Set [mode] to fast.", ['"[mode]" has no values.'], "plain");
+  assert.equal(bracket.inline, 0);
+  assert.equal(bracket.text, "Set [mode] to fast.\n[TODO: \"[mode)\" has no values.]", "a note line only swaps the closing bracket, as before");
+  // A quote shortened with "…" is found by its first part; what follows an arrow is a proposal, not a place.
+  assert.deepEqual(quotedPhrases('„persistieren … Daten" → „speichern"'), ["persistieren", "Daten"]);
+  const arrow = withFindingNotes("Wir persistieren die Daten.", ['„persistieren" → „speichern"'], "plain");
+  assert.equal(arrow.text, 'Wir [persistieren – TODO: „persistieren" → „speichern"] die Daten.');
+});
+
+test("a finding that quotes nothing but marked abbreviations is not repeated", () => {
+  assert.equal(onlyAbout('"PDP" is never explained.', ["PDP", "RBAC"]), true);
+  assert.equal(onlyAbout('"PDP" and "Redis" are never explained.', ["PDP"]), false);
+  assert.equal(onlyAbout("Order of steps is unclear.", ["PDP"]), false, "no quote, no claim on a term");
+});
+
+test("annotate: abbreviations and findings in one go, one request, nothing repeated", async () => {
+  const text = "Create kronos.env in the root. Reload the policy at the PDP and check RBAC. It is long enough to be reviewed.";
+  reply = () => body(['"PDP" is never explained.', 'The file "kronos.env" has no named directory.', "Order of steps is unclear."]);
+  const before = requests.length;
+  await sub["Annotate"](input(text), opts, { canCut: true });
+  assert.equal(requests.length, before + 1);
+  assert.equal(
+    pasted.at(-1),
+    'Create [kronos.env – TODO: The file "kronos.env" has no named directory.] in the root. ' +
+      "Reload the policy at the [PDP – TODO: abbreviation not defined] and check [RBAC – TODO: abbreviation not defined]. " +
+      "It is long enough to be reviewed.\n[TODO: Order of steps is unclear.]",
+    "the abbreviation notes stay, the finding that only repeats one is dropped",
+  );
+  // The annotated text reviews to the same findings from the cache and adds nothing.
+  const pastes = pasted.length;
+  await sub["Annotate"](input(pasted.at(-1)), opts, { canCut: true });
+  assert.equal(requests.length, before + 1, "same text without notes: no new request");
+  assert.equal(pasted.length, pastes);
+  assert.equal(last(), "All findings are already noted in the text.");
+  // A selection too short to review gets the abbreviation notes without a request.
+  await sub["Annotate"](input("Use RBAC here."), opts, { canCut: true });
+  assert.equal(requests.length, before + 1);
+  assert.equal(pasted.at(-1), "Use [RBAC – TODO: abbreviation not defined] here.");
+  // Formatted text: nothing is replaced, the plain text goes to the clipboard.
+  await sub["Annotate"](input(text), opts, { canCut: true, hasFormatting: true });
+  assert.equal(pasted.length, pastes + 1);
+  assert.match(copied.at(-1).text, /^Create \[kronos\.env – TODO:/);
+  assert.equal(last(), "Your formatting stays as it is. The text with the annotations is on the clipboard as plain text.");
+  // A failed request is shown and nothing is changed.
+  reply = () => ({ status: 401, body: { error: { message: "invalid x-api-key" } } });
+  const afterPastes = pasted.length;
+  await sub["Annotate"](input(text + " A failing variant of the text, long enough to be reviewed."), { ...opts, apikey: "sk-ant-abc" }, { canCut: true });
+  assert.equal(pasted.length, afterPastes);
+  assert.match(last(), /^Margin: The API key was rejected \(401\)/);
 });
 
 test("every failure names its reason in the bar", async () => {

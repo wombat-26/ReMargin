@@ -4,7 +4,7 @@ Eigene Entwürfe mit einem Klick prüfen. Margin listet die Lücken im markierte
 
 Margin ist für Einzelkämpfer gedacht. Wer stundenlang am eigenen Entwurf sitzt, bekommt einen Tunnelblick und sieht nicht mehr, was dem Leser fehlt. Margin ist das zweite Paar Augen, wenn kein Kollege zum Gegenlesen da ist.
 
-Version 1.2, benötigt PopClip 2026.7.1 oder neuer. English version: [Readme.md](Readme.md).
+Version 1.3, benötigt PopClip 2026.7.1 oder neuer. English version: [Readme.md](Readme.md).
 
 ## So funktioniert es
 
@@ -23,7 +23,7 @@ Rechtsklick (oder Control-Klick) auf die Margin-Schaltfläche:
 
 | Eintrag | Funktion |
 |---|---|
-| Anmerkung | Markiert jede undefinierte Abkürzung an ihrer ersten Verwendung, zum Beispiel `[RBAC – TODO: Abkürzung nicht definiert]`. Lokal, ohne Anfrage. In nicht bearbeitbarem Text landet das Ergebnis in der Zwischenablage. |
+| Anmerkung | Setzt eine Anmerkung in den Text für jede undefinierte Abkürzung an ihrer ersten Verwendung (`[RBAC – TODO: Abkürzung nicht definiert]`) und für jeden Befund der Prüfung, an der Stelle, die er zitiert, oder, wenn er nichts zitiert, in einer Zeile am Ende. Ein Befund, der nur eine Abkürzungs-Anmerkung wiederholt, entfällt. Sie fragt das Modell wie ein Klick auf Margin und braucht deshalb den API-Schlüssel; eine Auswahl, die zu kurz zur Prüfung ist, bekommt nur die Abkürzungs-Anmerkungen. In nicht bearbeitbarem Text und in formatiertem Text (TextEdit mit Rich Text, Pages, Word) wird nichts ersetzt, der Text mit den Anmerkungen liegt dann als Klartext in der Zwischenablage, damit Überschriften und Fettdruck ihre Formatierung behalten. |
 | Checkliste kopieren | Kopiert alle Befunde als Markdown-Checkliste (`- [ ] …`), fertig zum Einfügen in einen Review-Kommentar. |
 | Überblick | Der lokale Überblick. Wie ein Klick mit Wahltaste. |
 
@@ -63,13 +63,13 @@ Margin formuliert deine Sätze nie um. Grammatik und Rechtschreibung sind nie Be
 
 - **Probleme mit Schlüssel, Modell oder Netz.** Der erste Klick nennt den Grund: Schlüssel fehlt oder wird abgelehnt, Modell nicht gefunden, Anfragelimit oder keine Verbindung zu api.anthropic.com.
 - **„Ausgabelimit aufgebraucht“ oder „keinen Text geliefert“.** Claude-Modelle denken vor der Antwort, und das Denken zählt zum Ausgabelimit. Noch einmal versuchen oder weniger Text markieren.
-- **Anmerkung ändert nichts.** Die Auswahl ist nicht bearbeitbar, etwa ein Chatverlauf oder eine Webseite. Margin legt den Text mit Anmerkung dann in die Zwischenablage und meldet das.
+- **Anmerkung ändert nichts.** Die Auswahl ist nicht bearbeitbar, etwa ein Chatverlauf oder eine Webseite, oder sie ist formatierter Text (TextEdit, Pages, Word), in dem ein Einfügen die Formatierung einebnen würde. Margin legt den Text mit Anmerkung dann in die Zwischenablage und meldet das.
 - **Sehen, was die Erweiterung tut.** Im Terminal `defaults write com.pilotmoon.popclip EnableExtensionDebug -bool YES` ausführen und PopClip neu starten. In der Konsole nach Prozess `PopClip` und Kategorie `Extension` filtern. Schlüssel und Text werden nie protokolliert.
 
 ## Datenschutz
 
-- Der markierte Text wird nur an die Claude-API (Anthropic) gesendet, wenn auf Margin geklickt oder **Checkliste kopieren** gewählt wird.
-- Überblick und Anmerkung laufen auf dem Mac.
+- Der markierte Text wird nur an die Claude-API (Anthropic) gesendet, wenn auf Margin geklickt oder **Anmerkung** oder **Checkliste kopieren** gewählt wird.
+- Der Überblick läuft auf dem Mac.
 - Der API-Schlüssel liegt im Schlüsselbund. Befunde bleiben höchstens eine halbe Stunde im Speicher.
 
 ## Dateien

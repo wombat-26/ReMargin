@@ -4,7 +4,7 @@ Review your own drafts with one click. Margin lists the gaps in the text you sel
 
 Margin is made for people who write alone. After hours in your own draft you get tunnel vision: you no longer see what a reader is missing. Margin is the second pair of eyes when no colleague is around to review.
 
-Version 1.2, requires PopClip 2026.7.1 or newer. Deutsche Fassung: [Readme.de.md](Readme.de.md).
+Version 1.3, requires PopClip 2026.7.1 or newer. Deutsche Fassung: [Readme.de.md](Readme.de.md).
 
 ## How it works
 
@@ -23,7 +23,7 @@ Right-click (or Control-click) the Margin button:
 
 | Entry | What it does |
 |---|---|
-| Annotate | Marks every undefined abbreviation at its first use, for example `[RBAC – TODO: abbreviation not defined]`. Local, no request. In text that cannot be edited, the result goes to the clipboard. |
+| Annotate | Puts a note in the text for every undefined abbreviation, at its first use (`[RBAC – TODO: abbreviation not defined]`), and for every finding of the review, at the phrase it quotes or, when it quotes nothing, on a line at the end. A finding that only repeats an abbreviation note is left out. It asks the model like a click on Margin does, so it needs the API key; a selection too short to review gets the abbreviation notes only. In text that cannot be edited, and in formatted text (TextEdit with rich text, Pages, Word), nothing is replaced and the annotated text goes to the clipboard as plain text, so headings and bold keep their style. |
 | Copy checklist | Copies all findings as a Markdown checklist (`- [ ] …`), ready to paste into a review comment. |
 | Readout | The local readout. Same as Option-click. |
 
@@ -63,13 +63,13 @@ Margin never rewrites your sentences. Grammar and spelling are never findings. M
 
 - **Key, model, or network problems.** The first click names the reason: key missing or rejected, model not found, rate limit, or no connection to api.anthropic.com.
 - **"The model used up its output limit" or "returned no text".** Claude models think before they answer, and the thinking counts toward the output limit. Try again, or select less text.
-- **Annotate changes nothing.** The selection cannot be edited, for example a chat transcript or a web page. Margin then puts the annotated text on the clipboard and says so.
+- **Annotate changes nothing.** The selection cannot be edited, for example a chat transcript or a web page, or it is formatted text (TextEdit, Pages, Word), where a paste would flatten the formatting. Margin then puts the annotated text on the clipboard and says so.
 - **See what the extension does.** Run `defaults write com.pilotmoon.popclip EnableExtensionDebug -bool YES` in Terminal and restart PopClip. In Console.app, filter for Process `PopClip` and Category `Extension`. Margin never logs your key or your text.
 
 ## Privacy
 
-- The selected text is sent to the Claude API (Anthropic) only when you click Margin or choose **Copy checklist**.
-- The readout and Annotate run on your Mac.
+- The selected text is sent to the Claude API (Anthropic) only when you click Margin or choose **Annotate** or **Copy checklist**.
+- The readout runs on your Mac.
 - The API key is stored in the keychain. Findings stay in memory for half an hour at most.
 
 ## Files
