@@ -1,4 +1,3 @@
-<img width="484" height="699" alt="CleanShot 2026-12-20 at 19 08 16" src="https://github.com/user-attachments/assets/801c1b6e-aca8-44cd-824a-5c01e37aa1a7" />
 # ReMargin and Sentence Map
 
 Two PopClip extensions for macOS that help you review your own technical writing. They are made for people who write alone: after hours in your own draft you get tunnel vision and no longer see what a reader is missing.
