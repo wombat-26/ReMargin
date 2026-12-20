@@ -52,6 +52,8 @@ Hold Option while clicking to get a local readout instead, for example `▁█�
 
 Right-click (or Control-click) the Margin button for three more actions:
 
+<img width="457" height="186" alt="Screenshot 2026-12-20 at 17 46 17" src="https://github.com/user-attachments/assets/9f128b72-1ae6-4dae-a601-03004b409ac7" />
+
 | Entry | What it does |
 |---|---|
 | Annotate | Puts a note in the text for every undefined abbreviation, at its first use (`RBAC[TODO: 🔴 RBAC – abbreviation not defined]`), and for every finding of the review, at the phrase it quotes or, when it quotes nothing, on a line at the end. A finding that only repeats an abbreviation note is left out. It asks the model like a click on Margin does, so it needs the API key; a selection too short to review gets the abbreviation notes only. In text that cannot be edited, and in formatted text (TextEdit with rich text, Pages, Word), nothing is replaced and the annotated text goes to the clipboard as plain text, so headings and bold keep their style. |
