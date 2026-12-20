@@ -5,6 +5,8 @@ Eigene Entwürfe mit einem Klick prüfen. Margin listet die Lücken im markierte
 Margin ist für Einzelkämpfer gedacht. Wer stundenlang am eigenen Entwurf sitzt, bekommt einen Tunnelblick und sieht nicht mehr, was dem Leser fehlt. Margin ist das zweite Paar Augen, wenn kein Kollege zum Gegenlesen da ist.
 
 Version 1.3, benötigt PopClip 2026.7.1 oder neuer. English version: [Readme.md](Readme.md).
+<img width="559" height="781" alt="image" src="https://github.com/user-attachments/assets/db76342e-7ab1-478d-a627-cc133c6da21c" />
+
 
 ## So funktioniert es
 
