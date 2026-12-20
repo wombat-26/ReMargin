@@ -156,7 +156,7 @@ Report only these kinds of findings:
 - Two statements in the draft that contradict each other.
 - A precise claim that is easy to get wrong and that you cannot confirm: a version number, a figure, a date, a name, a key combination, a menu path, a limit.
 
-Do not report claims that are plainly right, opinions, or instructions that contain no checkable fact. Start a finding with "Check:" in the language of the draft when you cannot confirm a claim, and with "Doubtful:" when it contradicts what you know.`;
+Do not report claims that are plainly right, opinions, or instructions that contain no checkable fact. Start a finding with "Check:" when you cannot confirm a claim, and with "Doubtful:" when it contradicts what you know. Write these two words in the language of the draft, for a German draft "Prüfen:" and "Zweifelhaft:".`;
 
 /** What the rules forbid to comment on, and whether a replacement may follow an arrow. */
 function rules(kind: Kind): string {
@@ -619,6 +619,24 @@ export function withFindingNotes(selection: string, findings: string[], style: N
     result = `${body}\n${loose.map((finding) => formatNote(finding, resolved)).join("\n")}${trailing}`;
   }
   return { text: result, inline: placed.length, appended: loose.length };
+}
+
+const GERMAN_WORDS = /\b(der|die|das|den|dem|des|und|ist|sind|nicht|wird|werden|wurde|mit|von|für|ein|eine|einen|einem|einer|im|auf|zu|dass|bei|nur|auch|oder|als|aus|nach|wenn|kein|keine|gibt|sich|wie|noch|ab|gilt|bis|über|kann|muss|soll|hat|falsch|zwischen|durch)\b/gi;
+
+/** A rough test for German: an umlaut or ß, or at least two common German words. */
+export function looksGerman(text: string): boolean {
+  return /[äöüÄÖÜß]/.test(text) || (text.match(GERMAN_WORDS) ?? []).length >= 2;
+}
+
+/**
+ * The fact-check prefixes in the language of the finding. The model sometimes keeps "Check:" and
+ * "Doubtful:" in English inside a German finding, so a German finding gets "Prüfen:" and
+ * "Zweifelhaft:" here, whatever the model wrote.
+ */
+export function localizePrefix(finding: string): string {
+  const match = finding.match(/^(Check|Doubtful)\s*:\s*(.*)$/s);
+  if (!match || !looksGerman(match[2])) return finding;
+  return `${match[1] === "Check" ? "Prüfen" : "Zweifelhaft"}: ${match[2]}`;
 }
 
 /** True if a finding names the term as a word of its own. */

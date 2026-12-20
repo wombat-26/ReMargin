@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import axios from "axios";
-import { parseFindings, quotesMatch, detectNoteStyle, withNote, keyText, hashText, forDisplay, buildSystemPrompt, buildUserContent, formatInlineNote, withInlineNotes, withoutNotes, mentions, withFindingNotes, quotedPhrases, onlyAbout } from "../Margin.popclipext/review.ts";
+import { parseFindings, quotesMatch, detectNoteStyle, withNote, keyText, hashText, forDisplay, buildSystemPrompt, buildUserContent, formatInlineNote, withInlineNotes, withoutNotes, mentions, withFindingNotes, quotedPhrases, onlyAbout, localizePrefix, looksGerman } from "../Margin.popclipext/review.ts";
 import { firstUse } from "../Margin.popclipext/analyze.ts";
 
 // ---- PopClip environment mock -------------------------------------------
@@ -346,8 +346,12 @@ test("annotate marks undefined abbreviations at the term and copies where it can
   await sub["Annotate"](input(text), { ...opts, known: "RBAC, SSO" }, {});
   assert.equal(last(), "Nothing to flag.");
   const md = "## Access\n\nWith RBAC, admins grant rights to the tenant and to every user of it.";
+  // The notes follow the language of the draft, not the language of the messages.
   await sub["Annotate"](input(md), { ...opts, language: "de" }, {});
-  assert.equal(pasted.at(-1), md.replace("With RBAC", "With <mark>RBAC</mark><!-- TODO: Abkürzung nicht definiert -->"));
+  assert.equal(pasted.at(-1), md.replace("With RBAC", "With <mark>RBAC</mark><!-- TODO: abbreviation not defined -->"));
+  const de = "## Zugriff\n\nMit RBAC werden die Rechte der Benutzer für den Mandanten vergeben und nicht mehr einzeln.";
+  await sub["Annotate"](input(de), { ...opts, language: "en" }, {});
+  assert.equal(pasted.at(-1), de.replace("Mit RBAC", "Mit <mark>RBAC</mark><!-- TODO: Abkürzung nicht definiert -->"));
   // Read-only text: Paste looks available in Electron apps, Cut is off.
   const pastes = pasted.length;
   await sub["Annotate"](input(text), opts, { canPaste: true, canCut: false });
@@ -404,6 +408,16 @@ test("annotate findings: each note at the phrase it quotes, the rest at the end"
   assert.deepEqual(quotedPhrases('„persistieren … Daten" → „speichern"'), ["persistieren", "Daten"]);
   const arrow = withFindingNotes("Wir persistieren die Daten.", ['„persistieren" → „speichern"'], "plain");
   assert.equal(arrow.text, 'Wir [persistieren – TODO: „persistieren" → „speichern"] die Daten.');
+});
+
+test("fact-check prefixes follow the language of the finding", () => {
+  assert.equal(localizePrefix("Doubtful: „macOS 12“ ist nicht die Mindestversion."), "Zweifelhaft: „macOS 12“ ist nicht die Mindestversion.");
+  assert.equal(localizePrefix("Check: Die Version 4.2 ist nur für Linux belegt."), "Prüfen: Die Version 4.2 ist nur für Linux belegt.");
+  assert.equal(localizePrefix("Doubtful : das ist nicht korrekt und wird nie gehen."), "Zweifelhaft: das ist nicht korrekt und wird nie gehen.");
+  assert.equal(localizePrefix('Doubtful: "⌥ + L" gives @ on a German layout only.'), 'Doubtful: "⌥ + L" gives @ on a German layout only.', "English stays English");
+  assert.equal(localizePrefix("Schritt 3 ist unklar."), "Schritt 3 ist unklar.", "no prefix, no change");
+  assert.equal(looksGerman("The file has no content."), false);
+  assert.equal(looksGerman("Größe"), true);
 });
 
 test("a finding that quotes nothing but marked abbreviations is not repeated", () => {
@@ -541,4 +555,9 @@ test("fact check: points at what to verify, never gives a verdict", async () => 
   assert.match(requests.at(-1).body.system, /You check the factual claims/);
   // The quote check applies here too: the second finding quotes a key combination the draft does not contain.
   assert.equal(last(), "Fact check · 2 findings\n1/2 · Prüfen: „ab macOS 12“ als Mindestversion.\n2/2 · Prüfen: „⌥ + L“ gilt nur für das deutsche Layout.\nRight-click Margin: Copy checklist");
+  // The model keeps the English prefixes in a German finding: they are put into German here.
+  reply = () => body(["Doubtful: „ab macOS 12“ als Mindestversion ist falsch.", "Check: Das At-Zeichen gibt es nur auf dem deutschen Layout."]);
+  await main.code(input(text + " Noch ein Satz."), { ...opts, lens: "facts" }, {});
+  assert.match(requests.at(-1).body.system, /"Prüfen:" and "Zweifelhaft:"/);
+  assert.equal(last(), "Fact check · 2 findings\n1/2 · Zweifelhaft: „ab macOS 12“ als Mindestversion ist falsch.\n2/2 · Prüfen: Das At-Zeichen gibt es nur auf dem deutschen Layout.\nRight-click Margin: Copy checklist");
 });

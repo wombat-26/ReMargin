@@ -19,6 +19,8 @@ import {
   hashText,
   keyText,
   LENSES,
+  localizePrefix,
+  looksGerman,
   MODES,
   onlyAbout,
   parseFindings,
@@ -138,8 +140,8 @@ const options = [
     ],
     defaultValue: "auto",
     description: {
-      en: "Language of the messages in the PopClip bar. Findings are always written in the language of the draft.",
-      de: "Sprache der Meldungen in der PopClip-Leiste. Befunde erscheinen immer in der Sprache des Entwurfs.",
+      en: "Language of the messages in the PopClip bar. Findings and annotations are always written in the language of the draft.",
+      de: "Sprache der Meldungen in der PopClip-Leiste. Befunde und Anmerkungen erscheinen immer in der Sprache des Entwurfs.",
     },
   },
   {
@@ -305,7 +307,7 @@ async function fetchFindings(text: string, opts: MarginOptions): Promise<string[
     throw displayError(say(opts, "unreadable", { reply: replySnippet(raw) }));
   }
   // A finding that quotes words the draft does not contain is wrong at its root.
-  const findings = parsed.filter((finding) => quotesMatch(finding, [text]));
+  const findings = parsed.filter((finding) => quotesMatch(finding, [text])).map(localizePrefix);
   trace("findings", findings.length, "misquoted", parsed.length - findings.length);
   // A jargon finding holds only for its audience, so it says which one.
   if (lens === "jargon") {
@@ -417,7 +419,7 @@ const annotate = guarded(async (input, opts, context) => {
   if (findings === null) return;
   const withTerms =
     terms.length > 0
-      ? withInlineNotes(text, terms.map((term) => ({ term, note: say(opts, "undefinedNote") })), resolved, firstUse)
+      ? withInlineNotes(text, terms.map((term) => ({ term, note: t(looksGerman(text) ? "de" : "en", "undefinedNote") })), resolved, firstUse)
       : null;
   const open = findings.filter((finding) => !onlyAbout(finding, terms));
   const withFindings = withFindingNotes(withTerms ?? text, open, resolved);
