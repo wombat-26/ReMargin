@@ -68,7 +68,7 @@ const adoc = [
   "= Rotate the key",
   ":page-role: howto",
   "",
-  "<!-- Margin note: ignore -->",
+  "<!-- ReMargin note: ignore -->",
   "Open the console and select the tenant. Click Rotate.",
   "",
   "* First, check RBAC is on.",
@@ -231,7 +231,7 @@ globalThis.popclip = {
 };
 const env = { preferred: ["en"] };
 globalThis.util = { localeInfo: { languageCode: "en" }, getPreferredSpellingLanguages: () => env.preferred };
-await import("../MarginMap.popclipext/Config.ts");
+await import("../SentenceMap.popclipext/Config.ts");
 
 const opts = { pace: "normal", target: "session", reappear: false, language: "auto" };
 const population = (text, editable = true) => extension.actions({ text }, opts, { canPaste: editable, canCut: editable });
@@ -282,7 +282,7 @@ test("hidden in the apps on the list, by name or by bundle identifier", () => {
 test("one button per bar: the glyph is the icon, the word count is the tooltip title", () => {
   const [folder] = population(text);
   const words = sentenceSpans(text).map((s) => s.words);
-  assert.equal(folder.title, "Margin Map");
+  assert.equal(folder.title, "Sentence Map");
   assert.equal(folder.icon, "symbol:chart.bar.xaxis");
   assert.equal(folder.submenu.map((a) => a.icon).join(""), sparkline(words));
   assert.deepEqual(
@@ -386,7 +386,7 @@ test("find falls back to the arrow keys when Find could pick the wrong text", as
 test("messages: stale menu, too far, key failure, German", async () => {
   const [folder] = population(text);
   await folder.submenu[2].code({ text: "Nur ein Satz." }, opts, {});
-  assert.equal(shown.at(-1), "Margin Map: The selection has changed. Select the text again.");
+  assert.equal(shown.at(-1), "Sentence Map: The selection has changed. Select the text again.");
 
   // Near 8000 characters the middle of the text takes thousands of presses when moving by character: refuse, press nothing.
   const far = "Ein kurzer Satz steht hier. ".repeat(280).trim();
@@ -395,7 +395,7 @@ test("messages: stale menu, too far, key failure, German", async () => {
   const count = pressed.length;
   await farFolder.submenu[10].code({ text: far }, { ...opts, method: "characters" }, {});
   assert.equal(pressed.length, count);
-  assert.equal(shown.at(-1), "Margin Map: That sentence is too far away to reach. Select a shorter passage.");
+  assert.equal(shown.at(-1), "Sentence Map: That sentence is too far away to reach. Select a shorter passage.");
   // Moving by word makes the same click about six times cheaper, so it goes through.
   await farFolder.submenu[10].code({ text: far }, opts, {});
   assert.equal(pressed.length, count + 1);
@@ -406,17 +406,17 @@ test("messages: stale menu, too far, key failure, German", async () => {
 
   failPress = new Error("denied");
   await folder.submenu[1].code({ text }, opts, {});
-  assert.equal(shown.at(-1), "Margin Map: Could not press the keys: denied");
+  assert.equal(shown.at(-1), "Sentence Map: Could not press the keys: denied");
   failPress = null;
 
   env.preferred = ["de"];
   await folder.submenu[2].code({ text: "Nur ein Satz." }, { ...opts }, {});
-  assert.equal(shown.at(-1), "Margin Map: Die Auswahl hat sich geändert. Text erneut markieren.");
+  assert.equal(shown.at(-1), "Sentence Map: Die Auswahl hat sich geändert. Text erneut markieren.");
   env.preferred = ["en"];
 });
 
 test("the snippet header is valid YAML, bilingual, and asks for the dynamic entitlement only", () => {
-  const src = fs.readFileSync(new URL("../MarginMap.popclipext/Config.ts", import.meta.url), "utf8");
+  const src = fs.readFileSync(new URL("../SentenceMap.popclipext/Config.ts", import.meta.url), "utf8");
   const lines = [];
   for (const line of src.split("\n")) {
     if (!line.startsWith("//")) break;
@@ -424,7 +424,7 @@ test("the snippet header is valid YAML, bilingual, and asks for the dynamic enti
   }
   assert.equal(lines[0].trim(), "// #popclip");
   const header = yamlLoad(lines.slice(1).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
-  assert.equal(header.name, "Margin Map");
+  assert.equal(header.name, "Sentence Map");
   assert.deepEqual(header.entitlements, ["dynamic"]);
   assert.ok(header.description.en && header.description.de);
   assert.match(header.icon, /^symbol:/);
@@ -435,7 +435,7 @@ test("the snippet header is valid YAML, bilingual, and asks for the dynamic enti
 });
 
 test("the packaged copies of the shared files are current", () => {
-  for (const [pkg, files] of [["Margin.popclipext", ["analyze.ts", "i18n.ts"]], ["MarginMap.popclipext", ["analyze.ts", "i18n.ts", "select.ts"]]]) {
+  for (const [pkg, files] of [["ReMargin.popclipext", ["analyze.ts", "i18n.ts"]], ["SentenceMap.popclipext", ["analyze.ts", "i18n.ts", "select.ts"]]]) {
     for (const file of files) {
       const copy = fs.readFileSync(new URL(`../${pkg}/${file}`, import.meta.url), "utf8");
       const original = fs.readFileSync(new URL(`../shared/${file}`, import.meta.url), "utf8");

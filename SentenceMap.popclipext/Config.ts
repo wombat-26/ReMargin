@@ -1,8 +1,8 @@
 // #popclip
-// name: Margin Map
-// identifier: io.github.wombat-26.popclip.marginmap
+// name: Sentence Map
+// identifier: io.github.wombat-26.popclip.sentencemap
 // description: { en: "Click a bar of the sentence graph to select that sentence.", de: "Auf einen Balken der Satzgrafik klicken, um diesen Satz zu markieren." }
-// keywords: sentence graph select jump long sentence length satz markieren springen balken margin
+// keywords: sentence graph select jump long sentence length satz markieren springen balken map
 // icon: symbol:chart.bar.xaxis
 // popclipVersion: 5992
 // entitlements: [dynamic]
@@ -86,8 +86,8 @@ const options = [
     label: { en: "Show PopClip again afterwards", de: "PopClip danach erneut anzeigen" },
     defaultValue: false,
     description: {
-      en: "Shows the PopClip bar again for the selected sentence, so you can cut, copy, or run Margin on it.",
-      de: "Zeigt die PopClip-Leiste für den markierten Satz erneut an, damit man ihn ausschneiden, kopieren oder mit Margin prüfen kann.",
+      en: "Shows the PopClip bar again for the selected sentence, so you can cut, copy, or run ReMargin on it.",
+      de: "Zeigt die PopClip-Leiste für den markierten Satz erneut an, damit man ihn ausschneiden, kopieren oder mit ReMargin prüfen kann.",
     },
   },
   {
@@ -96,8 +96,8 @@ const options = [
     label: { en: "Hide in these apps", de: "In diesen Apps ausblenden" },
     defaultValue: "com.anthropic.claudefordesktop, Claude",
     description: {
-      en: "Comma-separated app names or bundle identifiers. Arrow keys cannot select static text, so Margin Map appears only where the app can cut the selection. If it still appears on static text in an app, list that app here.",
-      de: "Kommagetrennte App-Namen oder Bundle-Kennungen. Pfeiltasten können statischen Text nicht markieren, deshalb erscheint Margin Map nur, wo die App die Auswahl ausschneiden kann. Erscheint es in einer App trotzdem bei statischem Text, die App hier eintragen.",
+      en: "Comma-separated app names or bundle identifiers. Arrow keys cannot select static text, so Sentence Map appears only where the app can cut the selection. If it still appears on static text in an app, list that app here.",
+      de: "Kommagetrennte App-Namen oder Bundle-Kennungen. Pfeiltasten können statischen Text nicht markieren, deshalb erscheint Sentence Map nur, wo die App die Auswahl ausschneiden kann. Erscheint es in einer App trotzdem bei statischem Text, die App hier eintragen.",
     },
   },
   {
@@ -140,7 +140,7 @@ function say(opts: MapOptions, key: MessageKey, vars: Record<string, string | nu
 }
 
 function show(opts: MapOptions, key: MessageKey, vars: Record<string, string | number> = {}): void {
-  popclip.showText(`Margin Map: ${say(opts, key, vars)}`);
+  popclip.showText(`Sentence Map: ${say(opts, key, vars)}`);
 }
 
 /**
@@ -247,7 +247,7 @@ function population(input: Input, opts: MapOptions, context: Context): Action[] 
   const lang = langOf(opts);
   return [
     {
-      title: "Margin Map",
+      title: "Sentence Map",
       icon: "symbol:chart.bar.xaxis",
       // The bar is the icon, so PopClip shows the title as a tooltip: the word count of the
       // longest sentence of the group, which is also the sentence the click selects.

@@ -84,7 +84,7 @@ function snapUp(bounds: number[], p: number): number {
 // everything else: some skip punctuation, some stop at it (a comma is a stop of its own),
 // and hyphens, apostrophes, numbers, "e.g.", URLs and markup are handled in yet other ways.
 //
-// So Margin Map jumps only where no app can disagree: over a plain word and the spaces next
+// So Sentence Map jumps only where no app can disagree: over a plain word and the spaces next
 // to it. Every other character is walked one key press at a time. A jump never crosses
 // punctuation, not even the comma after a word.
 //

@@ -10,5 +10,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["Margin.popclipext/*.ts", "MarginMap.popclipext/*.ts", "shared/*.ts"]
+  "include": ["ReMargin.popclipext/*.ts", "SentenceMap.popclipext/*.ts", "shared/*.ts"]
 }

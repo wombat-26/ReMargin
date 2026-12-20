@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import axios from "axios";
-import { parseFindings, quotesMatch, detectNoteStyle, withNote, keyText, hashText, forDisplay, buildSystemPrompt, buildUserContent, formatInlineNote, withInlineNotes, withoutNotes, mentions, withFindingNotes, quotedPhrases, onlyAbout, localizePrefix, looksGerman } from "../Margin.popclipext/review.ts";
-import { firstUse } from "../Margin.popclipext/analyze.ts";
+import { parseFindings, quotesMatch, detectNoteStyle, withNote, keyText, hashText, forDisplay, buildSystemPrompt, buildUserContent, formatInlineNote, withInlineNotes, withoutNotes, mentions, withFindingNotes, quotedPhrases, onlyAbout, localizePrefix, looksGerman } from "../ReMargin.popclipext/review.ts";
+import { firstUse } from "../ReMargin.popclipext/analyze.ts";
 
 // ---- PopClip environment mock -------------------------------------------
 const shown = [];
@@ -52,7 +52,7 @@ axios.defaults.adapter = async (config) => {
   return response;
 };
 
-await import("../Margin.popclipext/Config.ts");
+await import("../ReMargin.popclipext/Config.ts");
 const main = extension.actions[0];
 const flatten = (items) => items.flatMap((a) => (a.submenu ? [a, ...flatten(a.submenu)] : [a]));
 const sub = Object.fromEntries(flatten(main.submenu).filter((a) => a.title && a.code).map((a) => [a.title.en, a.code]));
@@ -241,7 +241,7 @@ test("one click: every finding at once, numbered, in large type, one request", a
   reply = () => body(["Step 2 does not say which tenant.", "The grace period has no length."]);
   const before = requests.length;
   await main.code(input(draft), opts, {});
-  assert.equal(last(), "First-time reader · 2 findings\n1/2 · Step 2 does not say which tenant.\n2/2 · The grace period has no length.\nRight-click Margin: Copy checklist");
+  assert.equal(last(), "First-time reader · 2 findings\n1/2 · Step 2 does not say which tenant.\n2/2 · The grace period has no length.\nRight-click ReMargin: Copy checklist");
   assert.deepEqual(showOptions.at(-1), { style: "large" });
   assert.equal(requests.length, before + 1);
   const r = requests.at(-1);
@@ -254,7 +254,7 @@ test("one click: every finding at once, numbered, in large type, one request", a
   // The same text again: the same result, without a second request.
   await main.code(input(draft), opts, {});
   assert.equal(requests.length, before + 1);
-  assert.equal(last(), "First-time reader · 2 findings\n1/2 · Step 2 does not say which tenant.\n2/2 · The grace period has no length.\nRight-click Margin: Copy checklist");
+  assert.equal(last(), "First-time reader · 2 findings\n1/2 · Step 2 does not say which tenant.\n2/2 · The grace period has no length.\nRight-click ReMargin: Copy checklist");
   // A changed text, or a changed focus, is a new review.
   await main.code(input(draft + " Then tell the team."), opts, {});
   assert.equal(requests.length, before + 2);
@@ -298,7 +298,7 @@ test("each focus and its settings reach the prompt", async () => {
   await main.code(input(text), { ...opts, lens: "jargon", audience: "user", language: "de" }, {});
   assert.match(requests.at(-1).body.system, /people who use the product every day/);
   // The audience is added to each finding, and the misquoted third finding is dropped.
-  assert.equal(last(), "Jargon (für Anwender) · 2 Befunde\n1/2 · „persistiert“ → „speichert“ (für Anwender)\n2/2 · „idempotent“ → kurz erklären (für Anwender)\nRechtsklick auf Margin: Checkliste kopieren");
+  assert.equal(last(), "Jargon (für Anwender) · 2 Befunde\n1/2 · „persistiert“ → „speichert“ (für Anwender)\n2/2 · „idempotent“ → kurz erklären (für Anwender)\nRechtsklick auf ReMargin: Checkliste kopieren");
   await main.code(input(text), { ...opts, lens: "jargon", audience: "general", language: "de" }, {});
   assert.match(requests.at(-1).body.system, /general public/);
   assert.match(last(), /^Jargon \(für alle\) · 2 Befunde\n/);
@@ -318,7 +318,7 @@ test("each focus and its settings reach the prompt", async () => {
     assert.match(system, /An unclear place:/);
     assert.match(system, /Jargon:/);
     assert.match(system, /general public/);
-    assert.equal(last(), "Allgemein (für alle) · 1 Befund\n1/1 · „idempotent“ ist Jargon für dieses Publikum.\nRechtsklick auf Margin: Checkliste kopieren");
+    assert.equal(last(), "Allgemein (für alle) · 1 Befund\n1/1 · „idempotent“ ist Jargon für dieses Publikum.\nRechtsklick auf ReMargin: Checkliste kopieren");
   }
 });
 
@@ -466,7 +466,7 @@ test("annotate: abbreviations and findings in one go, one request, nothing repea
   const afterPastes = pasted.length;
   await sub["Annotate"](input(text + " A failing variant of the text, long enough to be reviewed."), { ...opts, apikey: "sk-ant-abc" }, { canCut: true });
   assert.equal(pasted.length, afterPastes);
-  assert.match(last(), /^Margin: The API key was rejected \(401\)/);
+  assert.match(last(), /^ReMargin: The API key was rejected \(401\)/);
 });
 
 test("every failure names its reason in the bar", async () => {
@@ -474,32 +474,32 @@ test("every failure names its reason in the bar", async () => {
   const run = async (o = opts) => { await main.code(input(fresh()), o, {}); return last(); };
   await assert.rejects(main.code(input(fresh()), { ...opts, apikey: "" }, {}), (e) => e.settings === true);
   reply = () => ({ status: 401, body: { error: { message: "invalid x-api-key" } } });
-  assert.equal(await run({ ...opts, apikey: "sk-ant-abc" }), "Margin: The API key was rejected (401). invalid x-api-key");
-  assert.equal(await run({ ...opts, apikey: ' "abcdefghij" ' }), "Margin: The API key was rejected (401). invalid x-api-key A key starts with sk-ant-. Yours has 10 characters and starts differently.");
+  assert.equal(await run({ ...opts, apikey: "sk-ant-abc" }), "ReMargin: The API key was rejected (401). invalid x-api-key");
+  assert.equal(await run({ ...opts, apikey: ' "abcdefghij" ' }), "ReMargin: The API key was rejected (401). invalid x-api-key A key starts with sk-ant-. Yours has 10 characters and starts differently.");
   assert.equal(requests.at(-1).headers["x-api-key"], "abcdefghij", "quotes and spaces around a key are dropped");
   reply = () => ({ status: 404, body: { error: { message: "model: x" } } });
-  assert.equal(await run({ ...opts, model: "gone" }), 'Margin: Model "gone" not found. Check Margin\'s settings.');
+  assert.equal(await run({ ...opts, model: "gone" }), 'ReMargin: Model "gone" not found. Check ReMargin\'s settings.');
   reply = () => ({ status: 429, body: {} });
-  assert.equal(await run(), "Margin: Rate limit reached. Try again in a moment.");
+  assert.equal(await run(), "ReMargin: Rate limit reached. Try again in a moment.");
   reply = () => ({ status: 529, body: {} });
-  assert.match(await run(), /^Margin: /);
+  assert.match(await run(), /^ReMargin: /);
   reply = () => ({ status: 400, body: { error: { message: "bad request" } } });
-  assert.equal(await run(), "Margin: Claude API error 400. bad request");
+  assert.equal(await run(), "ReMargin: Claude API error 400. bad request");
   reply = () => { throw new Error("getaddrinfo ENOTFOUND api.anthropic.com"); };
-  assert.equal(await run(), "Margin: Network error: getaddrinfo ENOTFOUND api.anthropic.com");
-  assert.equal(await run({ ...opts, language: "de" }), "Margin: Netzwerkfehler: getaddrinfo ENOTFOUND api.anthropic.com");
+  assert.equal(await run(), "ReMargin: Network error: getaddrinfo ENOTFOUND api.anthropic.com");
+  assert.equal(await run({ ...opts, language: "de" }), "ReMargin: Netzwerkfehler: getaddrinfo ENOTFOUND api.anthropic.com");
   const thinkingOnly = (stop) => () => ({ status: 200, body: { stop_reason: stop, content: [{ type: "thinking", thinking: "", signature: "x" }] } });
   reply = thinkingOnly("max_tokens");
-  assert.equal(await run(), "Margin: The model used up its output limit before it wrote anything. Try again.");
+  assert.equal(await run(), "ReMargin: The model used up its output limit before it wrote anything. Try again.");
   reply = thinkingOnly("refusal");
-  assert.equal(await run(), "Margin: The model declined to review this text.");
+  assert.equal(await run(), "ReMargin: The model declined to review this text.");
   reply = thinkingOnly("end_turn");
-  assert.equal(await run(), "Margin: The model returned no text (stop reason: end_turn).");
+  assert.equal(await run(), "ReMargin: The model returned no text (stop reason: end_turn).");
   reply = () => ({ status: 200, body: { content: [{ type: "text", text: "Sorry, no." }] } });
-  assert.equal(await run(), "Margin: Unreadable reply from the model: Sorry, no.");
+  assert.equal(await run(), "ReMargin: Unreadable reply from the model: Sorry, no.");
   // A thinking block in front of the text does not hide the text. A failed review is not cached.
   reply = () => ({ status: 200, body: { content: [{ type: "thinking", thinking: "", signature: "x" }, { type: "text", text: '["Who is the reader?"]' }] } });
-  assert.equal(await run(), "First-time reader · 1 finding\n1/1 · Who is the reader?\nRight-click Margin: Copy checklist");
+  assert.equal(await run(), "First-time reader · 1 finding\n1/1 · Who is the reader?\nRight-click ReMargin: Copy checklist");
 });
 
 test("no action leaves a timer pending, and the log never gets the key or the text", async () => {
@@ -513,7 +513,7 @@ test("no action leaves a timer pending, and the log never gets the key or the te
     fakeTimers.off();
     timers.length = 0;
   }
-  assert.ok(printed.length > 0 && printed.every((line) => line.startsWith("[Margin]")));
+  assert.ok(printed.length > 0 && printed.every((line) => line.startsWith("[ReMargin]")));
   const everything = printed.join("\n");
   assert.ok(!/sk-test|sk-ant-|abcdefghij/.test(everything), "a key leaked into the log");
   assert.ok(!everything.includes("Rotate the key") && !everything.includes("Pending gap"), "text leaked into the log");
@@ -561,10 +561,10 @@ test("fact check: points at what to verify, never gives a verdict", async () => 
   await main.code(input(text), { ...opts, lens: "facts" }, {});
   assert.match(requests.at(-1).body.system, /You check the factual claims/);
   // The quote check applies here too: the second finding quotes a key combination the draft does not contain.
-  assert.equal(last(), "Fact check · 2 findings\n1/2 · Prüfen: „ab macOS 12“ als Mindestversion.\n2/2 · Prüfen: „⌥ + L“ gilt nur für das deutsche Layout.\nRight-click Margin: Copy checklist");
+  assert.equal(last(), "Fact check · 2 findings\n1/2 · Prüfen: „ab macOS 12“ als Mindestversion.\n2/2 · Prüfen: „⌥ + L“ gilt nur für das deutsche Layout.\nRight-click ReMargin: Copy checklist");
   // The model keeps the English prefixes in a German finding: they are put into German here.
   reply = () => body(["Doubtful: „ab macOS 12“ als Mindestversion ist falsch.", "Check: Das At-Zeichen gibt es nur auf dem deutschen Layout."]);
   await main.code(input(text + " Noch ein Satz."), { ...opts, lens: "facts" }, {});
   assert.match(requests.at(-1).body.system, /"Prüfen:" and "Zweifelhaft:"/);
-  assert.equal(last(), "Fact check · 2 findings\n1/2 · Zweifelhaft: „ab macOS 12“ als Mindestversion ist falsch.\n2/2 · Prüfen: Das At-Zeichen gibt es nur auf dem deutschen Layout.\nRight-click Margin: Copy checklist");
+  assert.equal(last(), "Fact check · 2 findings\n1/2 · Zweifelhaft: „ab macOS 12“ als Mindestversion ist falsch.\n2/2 · Prüfen: Das At-Zeichen gibt es nur auf dem deutschen Layout.\nRight-click ReMargin: Copy checklist");
 });

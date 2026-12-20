@@ -4,7 +4,7 @@ const { transform } = require("sucrase");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const pkg = path.join(__dirname, "..", process.argv[2] || "Margin.popclipext");
+const pkg = path.join(__dirname, "..", process.argv[2] || "ReMargin.popclipext");
 const cache = new Map();
 let extension;
 const sandbox = {

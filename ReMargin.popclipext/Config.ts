@@ -1,8 +1,8 @@
 // #popclip
-// name: Margin
-// identifier: io.github.wombat-26.popclip.margin
+// name: ReMargin
+// identifier: io.github.wombat-26.popclip.remargin
 // description: { en: "Review your own drafts. One click, all findings, never a rewrite.", de: "Eigene Entwürfe prüfen. Ein Klick, alle Befunde, nie eine Umformulierung." }
-// keywords: review draft writing editing claude ai diataxis jargon entwurf lektorat korrektur prüfen
+// keywords: review draft writing editing claude ai diataxis jargon entwurf lektorat korrektur prüfen margin annotate
 // icon: symbol:eyeglasses
 // popclipVersion: 5992
 // entitlements: [network]
@@ -64,8 +64,8 @@ const options = [
     ],
     defaultValue: "general",
     description: {
-      en: "What Margin checks. General covers what matters most. The others look at one thing: gaps for a first-time reader, trouble for a translator, mixed kinds of text, jargon, clarity, brevity, tone, terminology, or facts to verify.",
-      de: "Was Margin prüft. Allgemein deckt das Wichtigste ab. Die anderen prüfen gezielt eines: Lücken für Leser ohne Vorwissen, Hürden für Übersetzer, vermischte Textarten, Jargon, Klarheit, Kürze, Ton, Terminologie oder zu prüfende Fakten.",
+      en: "What ReMargin checks. General covers what matters most. The others look at one thing: gaps for a first-time reader, trouble for a translator, mixed kinds of text, jargon, clarity, brevity, tone, terminology, or facts to verify.",
+      de: "Was ReMargin prüft. Allgemein deckt das Wichtigste ab. Die anderen prüfen gezielt eines: Lücken für Leser ohne Vorwissen, Hürden für Übersetzer, vermischte Textarten, Jargon, Klarheit, Kürze, Ton, Terminologie oder zu prüfende Fakten.",
     },
   },
   {
@@ -165,7 +165,7 @@ const options = [
   },
 ] as const;
 
-type MarginOptions = InferOptions<typeof options>;
+type ReMarginOptions = InferOptions<typeof options>;
 
 /** The findings of one review, kept so that Copy checklist needs no second request. */
 interface Review {
@@ -179,34 +179,34 @@ interface Review {
 // every click gives a complete result, and a lost cache only costs one more request.
 const reviews = new Map<string, Review>();
 
-function langOf(opts: MarginOptions): Lang {
+function langOf(opts: ReMarginOptions): Lang {
   return languageFrom(opts.language, util);
 }
 
-function say(opts: MarginOptions, key: MessageKey, vars: Record<string, string | number> = {}): string {
+function say(opts: ReMarginOptions, key: MessageKey, vars: Record<string, string | number> = {}): string {
   return t(langOf(opts), key, vars);
 }
 
-function lensOf(opts: MarginOptions): Lens {
+function lensOf(opts: ReMarginOptions): Lens {
   return LENSES.includes(opts.lens as Lens) ? (opts.lens as Lens) : "general";
 }
 
-function modeOf(opts: MarginOptions): Mode {
+function modeOf(opts: ReMarginOptions): Mode {
   return MODES.includes(opts.diataxisMode as Mode) ? (opts.diataxisMode as Mode) : "auto";
 }
 
-function audienceOf(opts: MarginOptions): Audience {
+function audienceOf(opts: ReMarginOptions): Audience {
   return AUDIENCES.includes(opts.audience as Audience) ? (opts.audience as Audience) : "user";
 }
 
-function knownAbbreviations(opts: MarginOptions): string[] {
+function knownAbbreviations(opts: ReMarginOptions): string[] {
   return String(opts.known ?? "")
     .split(/[,;\s]+/)
     .filter(Boolean);
 }
 
 /** What was checked, for the first line of a result: the focus, and the audience where it counts. */
-function focusName(opts: MarginOptions): string {
+function focusName(opts: ReMarginOptions): string {
   const lens = lensOf(opts);
   const name = say(opts, `focus_${lens}` as MessageKey);
   const forAudience = lens === "general" || lens === "jargon";
@@ -224,26 +224,26 @@ function displayError(message: string): Error {
  */
 function trace(...parts: unknown[]): void {
   try {
-    print("[Margin]", ...parts);
+    print("[ReMargin]", ...parts);
   } catch {
     // Logging must never break an action.
   }
 }
 
 /** The key as typed in the settings, without stray whitespace or quote marks. */
-function apiKeyOf(opts: MarginOptions): string {
+function apiKeyOf(opts: ReMarginOptions): string {
   return String(opts.apikey ?? "")
     .trim()
     .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
     .trim();
 }
 
-function modelOf(opts: MarginOptions): string {
+function modelOf(opts: ReMarginOptions): string {
   return String(opts.model ?? "").trim() || "claude-haiku-5-5";
 }
 
 /** Ask Claude for the findings of a draft. Every failure becomes a message that names its reason. */
-async function fetchFindings(text: string, opts: MarginOptions): Promise<string[]> {
+async function fetchFindings(text: string, opts: ReMarginOptions): Promise<string[]> {
   const apiKey = apiKeyOf(opts);
   if (!apiKey) {
     trace("no API key in the settings");
@@ -322,7 +322,7 @@ async function fetchFindings(text: string, opts: MarginOptions): Promise<string[
  * settings in the last half hour, otherwise from Claude. Null if the selection is too short;
  * the user has been told then.
  */
-async function findingsFor(text: string, opts: MarginOptions): Promise<string[] | null> {
+async function findingsFor(text: string, opts: ReMarginOptions): Promise<string[] | null> {
   if (keyText(text).length < MIN_DRAFT_CHARS) {
     popclip.showText(say(opts, "selectMore"));
     return null;
@@ -345,7 +345,7 @@ async function findingsFor(text: string, opts: MarginOptions): Promise<string[] 
   return findings;
 }
 
-type ActionCode = (input: Input, opts: MarginOptions, context: Context) => Promise<void> | void;
+type ActionCode = (input: Input, opts: ReMarginOptions, context: Context) => Promise<void> | void;
 
 /** Errors meant for the user are shown in the bar; everything else goes to PopClip. */
 function guarded(action: ActionCode): ActionCode {
@@ -353,7 +353,7 @@ function guarded(action: ActionCode): ActionCode {
     try {
       await action(input, opts, context);
     } catch (error: any) {
-      if (error?.display) popclip.showText(`Margin: ${error.message}`);
+      if (error?.display) popclip.showText(`ReMargin: ${error.message}`);
       else throw error;
     }
   };
@@ -361,7 +361,7 @@ function guarded(action: ActionCode): ActionCode {
 
 /** The local readout: sentence lengths and undefined abbreviations. Nothing leaves the Mac. */
 const showReadout = guarded((input, opts) => {
-  // Margin's own notes are not part of the draft.
+  // ReMargin's own notes are not part of the draft.
   popclip.showText(readout(withoutNotes(input.text), knownAbbreviations(opts), langOf(opts)).summary);
 });
 
@@ -406,7 +406,7 @@ const copyChecklist = guarded(async (input, opts) => {
 /**
  * Notes in the text, in one go. Every undefined abbreviation is marked at its first use, and
  * every finding of the review at the phrase it quotes, or on a line at the end when it quotes
- * nothing. Asks the model like a click on Margin does, and reuses its answer when the text
+ * nothing. Asks the model like a click on ReMargin does, and reuses its answer when the text
  * was reviewed a moment ago. Selections too short to review get the abbreviation notes only.
  * A finding that quotes nothing but a marked abbreviation is not repeated.
  */
@@ -440,7 +440,7 @@ const annotate = guarded(async (input, opts, context) => {
  * does not: it is off when the clipboard is empty, and on for static text in Chromium and
  * Electron apps). In both cases nothing is replaced and the text goes to the clipboard.
  */
-async function deliver(marked: string, opts: MarginOptions, context: Context | undefined): Promise<void> {
+async function deliver(marked: string, opts: ReMarginOptions, context: Context | undefined): Promise<void> {
   if (context?.hasFormatting === true) {
     await popclip.copyText(marked, { notify: false });
     popclip.showText(say(opts, "annotationCopiedFormatted"));
@@ -455,11 +455,11 @@ async function deliver(marked: string, opts: MarginOptions, context: Context | u
   await popclip.pasteText(marked);
 }
 
-defineExtension<MarginOptions>({
+defineExtension<ReMarginOptions>({
   options,
   actions: [
     {
-      title: "Margin",
+      title: "ReMargin",
       code: review,
       submenu: [
         { title: { en: "Annotate", de: "Anmerkung" }, code: annotate },

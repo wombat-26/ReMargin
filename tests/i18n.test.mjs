@@ -20,7 +20,7 @@ test("every message fits the 160 character limit of the bar, even with long valu
   const vars = { n: 99, words: "142 Wörter", list: "AAAA, BBBB, CCCC +9", model: "claude-haiku-5-5", status: 400, detail: "", message: "x".repeat(20) };
   for (const lang of ["en", "de"]) {
     for (const key of Object.keys(CATALOG[lang])) {
-      assert.ok(("Margin: " + t(lang, key, vars)).length <= 160, lang + "." + key);
+      assert.ok(("ReMargin: " + t(lang, key, vars)).length <= 160, lang + "." + key);
     }
   }
 });
@@ -49,7 +49,7 @@ test("German readout", () => {
 });
 
 test("the snippet header is valid YAML and carries both languages", () => {
-  const src = fs.readFileSync(new URL("../Margin.popclipext/Config.ts", import.meta.url), "utf8");
+  const src = fs.readFileSync(new URL("../ReMargin.popclipext/Config.ts", import.meta.url), "utf8");
   const lines = [];
   for (const line of src.split("\n")) {
     if (!line.startsWith("//")) break;
@@ -57,7 +57,7 @@ test("the snippet header is valid YAML and carries both languages", () => {
   }
   assert.equal(lines[0].trim(), "// #popclip");
   const header = yamlLoad(lines.slice(1).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
-  assert.equal(header.name, "Margin");
+  assert.equal(header.name, "ReMargin");
   assert.equal(header.popclipVersion, 5992);
   assert.deepEqual(header.entitlements, ["network"]);
   assert.equal(header.icon, "symbol:eyeglasses");

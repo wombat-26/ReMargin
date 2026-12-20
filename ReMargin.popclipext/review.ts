@@ -1,4 +1,4 @@
-// Prompt construction, response parsing and note formatting for Margin.
+// Prompt construction, response parsing and note formatting for ReMargin.
 // Pure functions, no PopClip globals, no network.
 
 export type Lens = "general" | "reader" | "translator" | "diataxis" | "jargon" | "clarity" | "brevity" | "tone" | "terminology" | "facts";
@@ -391,7 +391,7 @@ export function parseFindings(raw: string): string[] {
     const clean = itemText(item).replace(/\s+/g, " ").trim();
     if (clean && !findings.some((existing) => sameFinding(existing, clean))) findings.push(clean);
   }
-  // Items that hold no text at all mean a format Margin does not know, not "nothing to flag".
+  // Items that hold no text at all mean a format ReMargin does not know, not "nothing to flag".
   if (items.length > 0 && findings.length === 0) throw new ReplyError();
   return findings.slice(0, MAX_FINDINGS);
 }
@@ -515,7 +515,7 @@ const INLINE_NOTES: RegExp[] = [
   /()(?<=\S)\[TODO: [^\]\n]*\]/g,
 ];
 
-/** The text without Margin's notes: note lines removed, marked terms put back as they were. */
+/** The text without ReMargin's notes: note lines removed, marked terms put back as they were. */
 export function withoutNotes(text: string): string {
   const lines = text
     .replace(/\r\n?/g, "\n")
@@ -525,7 +525,7 @@ export function withoutNotes(text: string): string {
   return INLINE_NOTES.reduce((result, pattern) => result.replace(pattern, "$1"), lines);
 }
 
-/** True if the offset lies inside a term that Margin has already marked. */
+/** True if the offset lies inside a term that ReMargin has already marked. */
 function alreadyMarked(text: string, at: number, length: number): boolean {
   return INLINE_NOTES.some((pattern) =>
     [...text.matchAll(pattern)].some((match) => {
@@ -671,7 +671,7 @@ export function mentions(finding: string, term: string): boolean {
 }
 
 /**
- * The selection without Margin's own notes and surrounding whitespace.
+ * The selection without ReMargin's own notes and surrounding whitespace.
  * Used for the cache key, so a review session survives an annotation.
  */
 export function keyText(text: string): string {

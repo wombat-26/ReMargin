@@ -1,4 +1,4 @@
-// Local text analysis for Margin. Pure functions, no PopClip globals, no network.
+// Local text analysis for ReMargin. Pure functions, no PopClip globals, no network.
 
 import { plural, t } from "./i18n.ts";
 import type { Lang } from "./i18n.ts";
@@ -121,7 +121,7 @@ function proseSpansOf(masked: string): Span[] {
     }
 
     const skip =
-      /^\/\//.test(trimmed) || // line comment, including Margin's own TODO notes
+      /^\/\//.test(trimmed) || // line comment, including ReMargin's own TODO notes
       /^(=+|#+)\s/.test(trimmed) || // heading
       /^\.[^\s.]/.test(trimmed) || // AsciiDoc block title
       /^\[[^\]]*\]$/.test(trimmed) || // block attribute line
