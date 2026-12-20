@@ -23,7 +23,7 @@ Right-click (or Control-click) the Margin button:
 
 | Entry | What it does |
 |---|---|
-| Annotate | Puts a note in the text for every undefined abbreviation, at its first use (`[RBAC – TODO: abbreviation not defined]`), and for every finding of the review, at the phrase it quotes or, when it quotes nothing, on a line at the end. A finding that only repeats an abbreviation note is left out. It asks the model like a click on Margin does, so it needs the API key; a selection too short to review gets the abbreviation notes only. In text that cannot be edited, and in formatted text (TextEdit with rich text, Pages, Word), nothing is replaced and the annotated text goes to the clipboard as plain text, so headings and bold keep their style. |
+| Annotate | Puts a note in the text for every undefined abbreviation, at its first use (`RBAC[TODO: 🔴 RBAC – abbreviation not defined]`), and for every finding of the review, at the phrase it quotes or, when it quotes nothing, on a line at the end. A finding that only repeats an abbreviation note is left out. It asks the model like a click on Margin does, so it needs the API key; a selection too short to review gets the abbreviation notes only. In text that cannot be edited, and in formatted text (TextEdit with rich text, Pages, Word), nothing is replaced and the annotated text goes to the clipboard as plain text, so headings and bold keep their style. Each note starts with a colored dot, so the severity stays visible in plain text: 🔴 for a doubtful claim and an undefined abbreviation, 🟠 for everything else. |
 | Copy checklist | Copies all findings as a Markdown checklist (`- [ ] …`), ready to paste into a review comment. |
 | Readout | The local readout. Same as Option-click. |
 

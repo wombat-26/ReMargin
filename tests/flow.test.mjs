@@ -81,8 +81,8 @@ test("review helpers", () => {
   assert.equal(detectNoteStyle(draft), "asciidoc");
   assert.equal(detectNoteStyle("# Title\n\nSee [docs](https://x.y)."), "markdown");
   assert.equal(detectNoteStyle("Just a plain paragraph."), "plain");
-  assert.equal(withNote("Text.\n\n", "Gap -- here.", "markdown"), "Text.\n<!-- TODO: Gap – here. -->\n\n");
-  assert.equal(withNote("Text.", "Gap.", "plain"), "Text.\n[TODO: Gap.]");
+  assert.equal(withNote("Text.\n\n", "Gap -- here.", "markdown"), "Text.\n<!-- TODO: 🟠 Gap – here. -->\n\n");
+  assert.equal(withNote("Text.", "Gap.", "plain"), "Text.\n[TODO: 🟠 Gap.]");
   assert.equal(keyText(withNote(draft, "Gap.", "auto")), keyText(draft));
   assert.equal(hashText(keyText(" " + draft + "\n")), hashText(keyText(draft)));
   assert.ok(forDisplay("1/6 · ", "x".repeat(300)).length <= 158);
@@ -93,9 +93,9 @@ test("review helpers", () => {
 
 
 test("inline notes mark a term in place, in each syntax, and can be taken out again", () => {
-  assert.equal(formatInlineNote("RBAC", "abbreviation not defined", "asciidoc"), "##RBAC##footnote:[TODO: abbreviation not defined]");
-  assert.equal(formatInlineNote("RBAC", "a -- b", "markdown"), "<mark>RBAC</mark><!-- TODO: a – b -->");
-  assert.equal(formatInlineNote("RBAC", "see [1]", "plain"), "[RBAC – TODO: see (1)]");
+  assert.equal(formatInlineNote("RBAC", "abbreviation not defined", "asciidoc"), "##RBAC##footnote:[TODO: 🔴 abbreviation not defined]");
+  assert.equal(formatInlineNote("RBAC", "a -- b", "markdown"), "<mark>RBAC</mark><!-- TODO: 🟠 a – b -->");
+  assert.equal(formatInlineNote("RBAC", "see [1]", "plain"), "RBAC[TODO: 🟠 see (1)]");
 
   const text = "Use `RBAC` in code. With RBAC, admins grant rights. RBACs are roles, and SSO signs in.";
   // The first use in prose, not the one in inline code.
@@ -104,13 +104,20 @@ test("inline notes mark a term in place, in each syntax, and can be taken out ag
   assert.equal(firstUse(text, "LDAP"), -1);
   assert.equal(firstUse("= RBAC guide\n\nNo term here.", "RBAC"), -1, "headings do not count");
 
+  // The bracket sits right behind the term, also before a possessive, and comes off again.
+  const pdp = "If a 403 error occurs, clear the PDP’s Redis cache.";
+  const pdpMarked = withInlineNotes(pdp, [{ term: "PDP", note: "abbreviation not defined" }], "plain", firstUse);
+  assert.equal(pdpMarked, "If a 403 error occurs, clear the PDP[TODO: 🔴 PDP – abbreviation not defined]’s Redis cache.");
+  assert.equal(withoutNotes(pdpMarked), pdp);
+  assert.equal(withInlineNotes(pdpMarked, [{ term: "PDP", note: "abbreviation not defined" }], "plain", firstUse), null);
+
   const both = [{ term: "RBAC", note: "n1" }, { term: "SSO", note: "n2" }];
   const plain = withInlineNotes(text, both, "plain", firstUse);
-  assert.equal(plain, "Use `RBAC` in code. With [RBAC – TODO: n1], admins grant rights. RBACs are roles, and [SSO – TODO: n2] signs in.");
+  assert.equal(plain, "Use `RBAC` in code. With RBAC[TODO: 🟠 RBAC – n1], admins grant rights. RBACs are roles, and SSO[TODO: 🟠 SSO – n2] signs in.");
   const md = withInlineNotes(text, both, "markdown", firstUse);
-  assert.equal(md, "Use `RBAC` in code. With <mark>RBAC</mark><!-- TODO: n1 -->, admins grant rights. RBACs are roles, and <mark>SSO</mark><!-- TODO: n2 --> signs in.");
+  assert.equal(md, "Use `RBAC` in code. With <mark>RBAC</mark><!-- TODO: 🟠 n1 -->, admins grant rights. RBACs are roles, and <mark>SSO</mark><!-- TODO: 🟠 n2 --> signs in.");
   const adoc = withInlineNotes(text, both, "asciidoc", firstUse);
-  assert.equal(adoc, "Use `RBAC` in code. With ##RBAC##footnote:[TODO: n1], admins grant rights. RBACs are roles, and ##SSO##footnote:[TODO: n2] signs in.");
+  assert.equal(adoc, "Use `RBAC` in code. With ##RBAC##footnote:[TODO: 🟠 n1], admins grant rights. RBACs are roles, and ##SSO##footnote:[TODO: 🟠 n2] signs in.");
 
   // Taking the notes out gives the original text back, and the cache key stays the same.
   for (const marked of [plain, md, adoc]) {
@@ -338,7 +345,7 @@ test("copy checklist: Markdown tasks on the clipboard, from the cache when there
 test("annotate marks undefined abbreviations at the term and copies where it cannot paste", async () => {
   reply = () => body([]);
   const text = "With RBAC, admins grant rights to the tenant. Later, SSO signs users in. RBAC roles are cached.";
-  const marked = "With [RBAC – TODO: abbreviation not defined], admins grant rights to the tenant. Later, [SSO – TODO: abbreviation not defined] signs users in. RBAC roles are cached.";
+  const marked = "With RBAC[TODO: 🔴 RBAC – abbreviation not defined], admins grant rights to the tenant. Later, SSO[TODO: 🔴 SSO – abbreviation not defined] signs users in. RBAC roles are cached.";
   await sub["Annotate"](input(text), opts, { canPaste: false, canCut: true });
   assert.equal(pasted.at(-1), marked);
   await sub["Annotate"](input(marked), opts, {});
@@ -348,10 +355,10 @@ test("annotate marks undefined abbreviations at the term and copies where it can
   const md = "## Access\n\nWith RBAC, admins grant rights to the tenant and to every user of it.";
   // The notes follow the language of the draft, not the language of the messages.
   await sub["Annotate"](input(md), { ...opts, language: "de" }, {});
-  assert.equal(pasted.at(-1), md.replace("With RBAC", "With <mark>RBAC</mark><!-- TODO: abbreviation not defined -->"));
+  assert.equal(pasted.at(-1), md.replace("With RBAC", "With <mark>RBAC</mark><!-- TODO: 🔴 abbreviation not defined -->"));
   const de = "## Zugriff\n\nMit RBAC werden die Rechte der Benutzer für den Mandanten vergeben und nicht mehr einzeln.";
   await sub["Annotate"](input(de), { ...opts, language: "en" }, {});
-  assert.equal(pasted.at(-1), de.replace("Mit RBAC", "Mit <mark>RBAC</mark><!-- TODO: Abkürzung nicht definiert -->"));
+  assert.equal(pasted.at(-1), de.replace("Mit RBAC", "Mit <mark>RBAC</mark><!-- TODO: 🔴 Abkürzung nicht definiert -->"));
   // Read-only text: Paste looks available in Electron apps, Cut is off.
   const pastes = pasted.length;
   await sub["Annotate"](input(text), opts, { canPaste: true, canCut: false });
@@ -381,9 +388,9 @@ test("annotate findings: each note at the phrase it quotes, the rest at the end"
   const result = withFindingNotes(text, findings, "plain");
   assert.equal(
     result.text,
-    'Create [kronos.env – TODO: The file "kronos.env" has no content and no named directory.] in the root. ' +
-      'Reload the policy at the [PDP – TODO: The "PDP" is never explained.].\n' +
-      "Then restart kronosd.\n[TODO: Step order: the restart should come before the reload.]",
+    'Create kronos.env[TODO: 🟠 The file "kronos.env" has no content and no named directory.] in the root. ' +
+      'Reload the policy at the PDP[TODO: 🟠 The "PDP" is never explained.].\n' +
+      "Then restart kronosd.\n[TODO: 🟠 Step order: the restart should come before the reload.]",
   );
   assert.equal(result.inline, 2);
   assert.equal(result.appended, 1);
@@ -392,10 +399,10 @@ test("annotate findings: each note at the phrase it quotes, the rest at the end"
   assert.equal(withFindingNotes(result.text, findings, "plain"), null, "a second run adds nothing");
   // The other two syntaxes, and the quote is found whatever its case.
   const md = withFindingNotes("## Setup\n\nCreate the File Kronos.env first.", ['"kronos.env" is not explained.'], "auto");
-  assert.equal(md.text, "## Setup\n\nCreate the File <mark>Kronos.env</mark><!-- TODO: \"kronos.env\" is not explained. --> first.");
+  assert.equal(md.text, "## Setup\n\nCreate the File <mark>Kronos.env</mark><!-- TODO: 🟠 \"kronos.env\" is not explained. --> first.");
   assert.equal(withoutNotes(md.text), "## Setup\n\nCreate the File Kronos.env first.");
   const adoc = withFindingNotes("= Setup\n\nCreate kronos.env first.", ['"kronos.env" is not explained.'], "auto");
-  assert.equal(adoc.text, '= Setup\n\nCreate ##kronos.env##footnote:[TODO: "kronos.env" is not explained.] first.');
+  assert.equal(adoc.text, '= Setup\n\nCreate ##kronos.env##footnote:[TODO: 🟠 "kronos.env" is not explained.] first.');
   // Two findings on one phrase: the first marks it, the second goes to the end. Brackets in a phrase are not marked.
   const two = withFindingNotes("Use the tenant ID.", ['"tenant" is undefined.', 'The "tenant ID" is not shown.'], "plain");
   assert.equal(two.inline, 1);
@@ -403,11 +410,11 @@ test("annotate findings: each note at the phrase it quotes, the rest at the end"
   assert.equal(withoutNotes(two.text), "Use the tenant ID.");
   const bracket = withFindingNotes("Set [mode] to fast.", ['"[mode]" has no values.'], "plain");
   assert.equal(bracket.inline, 0);
-  assert.equal(bracket.text, "Set [mode] to fast.\n[TODO: \"[mode)\" has no values.]", "a note line only swaps the closing bracket, as before");
+  assert.equal(bracket.text, "Set [mode] to fast.\n[TODO: 🟠 \"[mode)\" has no values.]", "a note line only swaps the closing bracket, as before");
   // A quote shortened with "…" is found by its first part; what follows an arrow is a proposal, not a place.
   assert.deepEqual(quotedPhrases('„persistieren … Daten" → „speichern"'), ["persistieren", "Daten"]);
   const arrow = withFindingNotes("Wir persistieren die Daten.", ['„persistieren" → „speichern"'], "plain");
-  assert.equal(arrow.text, 'Wir [persistieren – TODO: „persistieren" → „speichern"] die Daten.');
+  assert.equal(arrow.text, 'Wir persistieren[TODO: 🟠 „persistieren" → „speichern"] die Daten.');
 });
 
 test("fact-check prefixes follow the language of the finding", () => {
@@ -434,9 +441,9 @@ test("annotate: abbreviations and findings in one go, one request, nothing repea
   assert.equal(requests.length, before + 1);
   assert.equal(
     pasted.at(-1),
-    'Create [kronos.env – TODO: The file "kronos.env" has no named directory.] in the root. ' +
-      "Reload the policy at the [PDP – TODO: abbreviation not defined] and check [RBAC – TODO: abbreviation not defined]. " +
-      "It is long enough to be reviewed.\n[TODO: Order of steps is unclear.]",
+    'Create kronos.env[TODO: 🟠 The file "kronos.env" has no named directory.] in the root. ' +
+      "Reload the policy at the PDP[TODO: 🔴 PDP – abbreviation not defined] and check RBAC[TODO: 🔴 RBAC – abbreviation not defined]. " +
+      "It is long enough to be reviewed.\n[TODO: 🟠 Order of steps is unclear.]",
     "the abbreviation notes stay, the finding that only repeats one is dropped",
   );
   // The annotated text reviews to the same findings from the cache and adds nothing.
@@ -448,11 +455,11 @@ test("annotate: abbreviations and findings in one go, one request, nothing repea
   // A selection too short to review gets the abbreviation notes without a request.
   await sub["Annotate"](input("Use RBAC here."), opts, { canCut: true });
   assert.equal(requests.length, before + 1);
-  assert.equal(pasted.at(-1), "Use [RBAC – TODO: abbreviation not defined] here.");
+  assert.equal(pasted.at(-1), "Use RBAC[TODO: 🔴 RBAC – abbreviation not defined] here.");
   // Formatted text: nothing is replaced, the plain text goes to the clipboard.
   await sub["Annotate"](input(text), opts, { canCut: true, hasFormatting: true });
   assert.equal(pasted.length, pastes + 1);
-  assert.match(copied.at(-1).text, /^Create \[kronos\.env – TODO:/);
+  assert.match(copied.at(-1).text, /^Create kronos\.env\[TODO:/);
   assert.equal(last(), "Your formatting stays as it is. The text with the annotations is on the clipboard as plain text.");
   // A failed request is shown and nothing is changed.
   reply = () => ({ status: 401, body: { error: { message: "invalid x-api-key" } } });

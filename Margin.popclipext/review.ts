@@ -436,9 +436,23 @@ export function detectNoteStyle(text: string): Exclude<NoteStyle, "auto"> {
   return "plain";
 }
 
+const RED = "\u{1F534}";
+const ORANGE = "\u{1F7E0}";
+
+/**
+ * The severity of a note as a colored dot, so it survives in plain text: red for a claim that
+ * looks wrong and for an abbreviation that is not defined, orange for everything else.
+ */
+export function severityMark(note: string): string {
+  const text = note.replace(/\s+/g, " ").trim();
+  return /^(Doubtful|Zweifelhaft)\s*:/i.test(text) || /^(abbreviation not defined|Abkürzung nicht definiert)$/i.test(text)
+    ? RED
+    : ORANGE;
+}
+
 /** One to-do marker line for a finding. */
 export function formatNote(finding: string, style: Exclude<NoteStyle, "auto">): string {
-  const oneLine = finding.replace(/\s+/g, " ").trim();
+  const oneLine = `${severityMark(finding)} ${finding.replace(/\s+/g, " ").trim()}`;
   switch (style) {
     case "asciidoc":
       return `// TODO: ${oneLine}`;
@@ -475,8 +489,14 @@ function noBrackets(text: string): string {
 }
 
 /** One term marked in place: the term stays where it is, wrapped, with the note attached. */
-export function formatInlineNote(term: string, note: string, style: Exclude<NoteStyle, "auto">): string {
-  const oneLine = note.replace(/\s+/g, " ").trim();
+export function formatInlineNote(
+  term: string,
+  note: string,
+  style: Exclude<NoteStyle, "auto">,
+  repeat = false,
+): string {
+  const clean = note.replace(/\s+/g, " ").trim();
+  const oneLine = `${severityMark(note)} ${clean}`;
   switch (style) {
     case "asciidoc":
       // Unconstrained highlight, so it works next to any character, then a footnote.
@@ -484,14 +504,15 @@ export function formatInlineNote(term: string, note: string, style: Exclude<Note
     case "markdown":
       return `<mark>${term}</mark><!-- TODO: ${oneLine.replace(/-{2,}/g, "–")} -->`;
     default:
-      return `[${term} – TODO: ${noBrackets(oneLine)}]`;
+      // The term stays as written, the note follows it. `repeat` names the term again inside the note.
+      return `${term}[TODO: ${severityMark(note)} ${repeat ? `${term} – ` : ""}${noBrackets(clean)}]`;
   }
 }
 
 const INLINE_NOTES: RegExp[] = [
   /##([^#\n]+)##footnote:\[TODO: [^\]\n]*\]/g,
   /<mark>([^<\n]+)<\/mark><!-- TODO: [^\n]*? -->/g,
-  /\[([^\]\n]+?) – TODO: [^\]\n]*\]/g,
+  /()(?<=\S)\[TODO: [^\]\n]*\]/g,
 ];
 
 /** The text without Margin's notes: note lines removed, marked terms put back as they were. */
@@ -505,9 +526,13 @@ export function withoutNotes(text: string): string {
 }
 
 /** True if the offset lies inside a term that Margin has already marked. */
-function alreadyMarked(text: string, at: number): boolean {
+function alreadyMarked(text: string, at: number, length: number): boolean {
   return INLINE_NOTES.some((pattern) =>
-    [...text.matchAll(pattern)].some((match) => at >= (match.index ?? 0) && at < (match.index ?? 0) + match[0].length),
+    [...text.matchAll(pattern)].some((match) => {
+      const start = match.index ?? 0;
+      // A bracket note stands right behind its term.
+      return (at >= start && at < start + match[0].length) || at + length === start;
+    }),
   );
 }
 
@@ -525,13 +550,13 @@ export function withInlineNotes(
   const resolved = style === "auto" ? detectNoteStyle(selection) : style;
   const places = notes
     .map((item) => ({ ...item, at: locate(selection, item.term) }))
-    .filter((item) => item.at >= 0 && !alreadyMarked(selection, item.at))
+    .filter((item) => item.at >= 0 && !alreadyMarked(selection, item.at, item.term.length))
     // From the back, so earlier offsets stay valid.
     .sort((a, b) => b.at - a.at);
   if (places.length === 0) return null;
   let result = selection;
   for (const { term, note, at } of places) {
-    result = result.slice(0, at) + formatInlineNote(term, note, resolved) + result.slice(at + term.length);
+    result = result.slice(0, at) + formatInlineNote(term, note, resolved, true) + result.slice(at + term.length);
   }
   return result;
 }
@@ -563,7 +588,7 @@ const UNSAFE_IN_MARK = /[\[\]<>#\n]/;
 function alreadyNoted(text: string, finding: string): boolean {
   const oneLine = finding.replace(/\s+/g, " ").trim();
   return [oneLine, noBrackets(oneLine), oneLine.replace(/\]/g, ")"), oneLine.replace(/-{2,}/g, "–")].some((variant) =>
-    text.includes(`TODO: ${variant}`),
+    text.includes(`TODO: ${severityMark(finding)} ${variant}`),
   );
 }
 
@@ -599,7 +624,7 @@ export function withFindingNotes(selection: string, findings: string[], style: N
     for (const phrase of quotedPhrases(finding)) {
       if (UNSAFE_IN_MARK.test(phrase)) continue;
       const at = locatePhrase(selection, phrase);
-      if (at < 0 || alreadyMarked(selection, at)) continue;
+      if (at < 0 || alreadyMarked(selection, at, phrase.length)) continue;
       if (placed.some((item) => at < item.at + item.length && at + phrase.length > item.at)) continue;
       placed.push({ at, length: phrase.length, note: finding });
       done = true;
