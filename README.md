@@ -180,6 +180,10 @@ The tests need Node 22.18 or newer, which strips TypeScript types natively. The 
 | Margin Map 0.3 | Word jumps never cross punctuation, so the sentence starts exactly at its first word. |
 | Margin Map 0.2 | Selects by word jumps instead of one key press per character. |
 
+## License
+
+MIT, see [LICENSE](LICENSE).
+
 ## Author
 
 Margin and Margin Map are made by Matthias Eckardt, senior technical writer in Munich. More of his tools and writing: [quelltext-klartext.de](https://quelltext-klartext.de/).
