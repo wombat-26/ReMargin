@@ -1,9 +1,9 @@
 # Margin and Margin Map
 
-Two PopClip extensions for macOS that help you review your own writing. They are made for people who write alone: after hours in your own draft you get tunnel vision and no longer see what a reader is missing.
+Two PopClip extensions for macOS that help you review your own technical writing. They are made for people who write alone: after hours in your own draft you get tunnel vision and no longer see what a reader is missing.
 
-- **Margin** reads the text you select and lists its gaps with one click. It never rewrites your text.
-- **Margin Map** shows a graph of your sentence lengths as a row of buttons. Click a bar and that sentence is selected, so you can find the longest sentence and rewrite it.
+- **Margin** reads the text you select and lists its gaps with one click. It never rewrites your text. It annotates.
+- **Margin Map** shows a graph of your sentence lengths as a row of buttons. Click a bar and that sentence is selected, so you can locate the longest sentence and decide whether it requires revision.
 
 Both ship in English and German. Deutsche Anleitungen: [Margin](Margin.popclipext/Readme.de.md), [Margin Map](MarginMap.popclipext/Readme.de.md).
 
