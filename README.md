@@ -6,6 +6,8 @@ Two PopClip extensions for macOS that help you review your own technical writing
 - **Margin Map** shows a graph of your sentence lengths as a row of buttons. Click a bar and that sentence is selected, so you can locate the longest sentence and decide whether it requires revision.
 
 Both ship in English and German. Deutsche Anleitungen: [Margin](Margin.popclipext/Readme.de.md), [Margin Map](MarginMap.popclipext/Readme.de.md).
+<img width="559" height="781" alt="image" src="https://github.com/user-attachments/assets/5a84bf52-02fa-48ea-9cf3-8520776fbfd4" />
+
 
 ## What you need
 
