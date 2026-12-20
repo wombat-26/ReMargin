@@ -79,3 +79,7 @@ Margin formuliert deine Sätze nie um. Grammatik und Rechtschreibung sind nie Be
 | `Config.ts` | Einstellungen, Aktionen, der API-Aufruf. |
 | `review.ts` | Prompts, Auswertung der Antwort, Zitatprüfung, Formatierung der Anmerkungen. |
 | `analyze.ts`, `i18n.ts` | Erzeugte Kopien des gemeinsamen Codes. Die Originale liegen in `shared/`. |
+
+## Autor
+
+Margin und Margin Map stammen von Matthias Eckardt, Senior Technical Writer in München. Mehr von seinen Werkzeugen und Texten: [quelltext-klartext.de](https://quelltext-klartext.de/de/).
