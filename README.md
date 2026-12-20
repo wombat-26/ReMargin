@@ -51,6 +51,7 @@ The selected text is sent to the Claude API for this. Clicking again on the same
 Hold Option while clicking to get a local readout instead, for example `▁█▁▁ · 4 sentences · longest 42 words · undefined: RBAC`. Each bar is one sentence, and nothing leaves your Mac.
 
 Right-click (or Control-click) the Margin button for three more actions:
+
 <img width="457" height="186" alt="Screenshot 2026-12-20 at 17 46 17" src="https://github.com/user-attachments/assets/9f128b72-1ae6-4dae-a601-03004b409ac7" />
 
 | Entry | What it does |
