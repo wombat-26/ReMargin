@@ -8,7 +8,7 @@ Two PopClip extensions for macOS that help you review your own technical writing
 Both ship in English and German. Deutsche Anleitungen: [ReMargin](ReMargin.popclipext/Readme.de.md), [Sentence Map]
 (SentenceMap.popclipext/Readme.de.md).
 
-<img width="552" height="781" alt="image" src="https://github.com/user-attachments/assets/06c772f5-161f-455b-9e63-d08b863065b0" />
+<img width="552" height="781" alt="image" src="https://github.com/user-attachments/assets/c6f9bdc6-3094-40bd-823a-2539099c3013" />
 
 ## What you need
 
