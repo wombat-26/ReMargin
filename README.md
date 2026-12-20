@@ -1,3 +1,4 @@
+<img width="484" height="699" alt="CleanShot 2026-12-20 at 19 08 16" src="https://github.com/user-attachments/assets/801c1b6e-aca8-44cd-824a-5c01e37aa1a7" />
 # ReMargin and Sentence Map
 
 Two PopClip extensions for macOS that help you review your own technical writing. They are made for people who write alone: after hours in your own draft you get tunnel vision and no longer see what a reader is missing.
@@ -52,7 +53,7 @@ Hold Option while clicking to get a local readout instead, for example `▁█�
 
 Right-click (or Control-click) the ReMargin button for three more actions:
 
-<img width="457" height="186" alt="Screenshot 2026-12-20 at 17 46 17" src="https://github.com/user-attachments/assets/9f128b72-1ae6-4dae-a601-03004b409ac7" />
+<img width="552" height="781" alt="image" src="https://github.com/user-attachments/assets/f9c407ad-4847-439f-8459-3f17bb11861c" />
 
 | Entry | What it does |
 |---|---|
