@@ -45,6 +45,7 @@ Eine Einstellung, **Fokus**, legt fest, was als Befund gilt:
 | Ton | Gemischte Anrede, Wörter, die von oben herab klingen, Werbesprache. |
 | Terminologie | Zwei Begriffe für dasselbe, ein Begriff für zweierlei, Beschriftungen in verschiedenen Schreibweisen. |
 | Fakten prüfen | Aussagen, die dem Wissen des Modells widersprechen, Aussagen, die einander widersprechen, und genaue Angaben zum Nachprüfen, etwa Versionen, Zahlen, Daten und Tastenkombinationen. Befunde beginnen mit „Prüfen:“ oder „Zweifelhaft:“. Das Modell hat keinen Webzugriff, und sein Wissen kann veraltet sein. Jeder Befund ist deshalb ein Hinweis zum Nachprüfen, kein Urteil. |
+<img width="1476" height="1039" alt="image" src="https://github.com/user-attachments/assets/b30e4378-1dfa-4957-a2d1-f47ccadd7369" />
 
 Margin formuliert deine Sätze nie um. Grammatik und Rechtschreibung sind nie Befunde. Margin prüft jede Formulierung, die ein Befund zitiert, gegen die Auswahl und verwirft Befunde, die Wörter zitieren, die so nicht im Text stehen.
 
