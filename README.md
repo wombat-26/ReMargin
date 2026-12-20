@@ -5,8 +5,7 @@ Two PopClip extensions for macOS that help you review your own technical writing
 - **ReMargin** reads the text you select and lists its gaps with one click. It never rewrites your text. It annotates.
 - **Sentence Map** shows a graph of your sentence lengths as a row of buttons. Click a bar and that sentence is selected, so you can locate the longest sentence and decide whether it requires revision.
 
-Both ship in English and German. Deutsche Anleitungen: [ReMargin](ReMargin.popclipext/Readme.de.md), [Sentence Map]
-(SentenceMap.popclipext/Readme.de.md).
+Both ship in English and German. Deutsche Anleitungen: [ReMargin](ReMargin.popclipext/Readme.de.md), [Sentence Map](SentenceMap.popclipext/Readme.de.md).
 
 <img width="552" height="781" alt="image" src="https://github.com/user-attachments/assets/c6f9bdc6-3094-40bd-823a-2539099c3013" />
 
