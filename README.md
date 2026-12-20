@@ -1,11 +1,13 @@
 # Margin and Margin Map
 
-Two PopClip extensions for macOS that help you review your own writing. They are made for people who write alone: after hours in your own draft you get tunnel vision and no longer see what a reader is missing.
+Two PopClip extensions for macOS that help you review your own technical writing. They are made for people who write alone: after hours in your own draft you get tunnel vision and no longer see what a reader is missing.
 
-- **Margin** reads the text you select and lists its gaps with one click. It never rewrites your text.
-- **Margin Map** shows a graph of your sentence lengths as a row of buttons. Click a bar and that sentence is selected, so you can find the longest sentence and rewrite it.
+- **Margin** reads the text you select and lists its gaps with one click. It never rewrites your text. It annotates.
+- **Margin Map** shows a graph of your sentence lengths as a row of buttons. Click a bar and that sentence is selected, so you can locate the longest sentence and decide whether it requires revision.
 
 Both ship in English and German. Deutsche Anleitungen: [Margin](Margin.popclipext/Readme.de.md), [Margin Map](MarginMap.popclipext/Readme.de.md).
+
+<img width="552" height="781" alt="image" src="https://github.com/user-attachments/assets/06c772f5-161f-455b-9e63-d08b863065b0" />
 
 ## What you need
 
@@ -179,3 +181,11 @@ The tests need Node 22.18 or newer, which strips TypeScript types natively. The 
 | Margin Map 0.4 | **Hide in these apps** (Claude by default), because static text cannot be selected with arrow keys. |
 | Margin Map 0.3 | Word jumps never cross punctuation, so the sentence starts exactly at its first word. |
 | Margin Map 0.2 | Selects by word jumps instead of one key press per character. |
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+## Author
+
+Margin and Margin Map are made by Matthias Eckardt, senior technical writer in Munich. More of his tools and writing: [quelltext-klartext.de](https://quelltext-klartext.de/).

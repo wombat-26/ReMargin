@@ -89,3 +89,7 @@ Die Balken sind dieselben wie in Margin, von `▁` (bis 5 Wörter) bis `█` (me
 | `analyze.ts` | Satztrennung mit Positionen, Gruppierung zu Balken. Gemeinsam mit Margin. |
 | `select.ts` | Plant die Tastendrücke für einen Satz. |
 | `i18n.ts` | Englische und deutsche Meldungen, Sprachauswahl. Gemeinsam mit Margin. |
+
+## Autor
+
+Margin und Margin Map stammen von Matthias Eckardt, Senior Technical Writer in München. Mehr von seinen Werkzeugen und Texten: [quelltext-klartext.de](https://quelltext-klartext.de/de/).
