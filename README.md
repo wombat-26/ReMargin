@@ -77,6 +77,9 @@ One setting, **Focus**, decides what counts as a finding:
 | Terminology | Two terms for the same thing, one term for two things, labels in different spellings. |
 | Fact check | Statements that contradict what the model knows, statements that contradict each other, and precise claims to verify, such as versions, figures, dates, and key combinations. Findings start with "Check:" or "Doubtful:", in German "Prüfen:" or "Zweifelhaft:". The model has no web access and its knowledge may be out of date, so treat every finding as a pointer to verify, not as a verdict. |
 
+<img width="1476" height="1039" alt="image" src="https://github.com/user-attachments/assets/78a024cc-ae33-4715-8515-c11386fe79d5" />
+
+
 Margin never rewrites your sentences. Grammar and spelling are never findings. Margin checks every phrase a finding quotes against your selection, and drops a finding that quotes words your text does not contain.
 
 ## Use Margin Map
