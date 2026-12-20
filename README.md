@@ -53,7 +53,8 @@ Hold Option while clicking to get a local readout instead, for example `▁█�
 
 Right-click (or Control-click) the ReMargin button for three more actions:
 
-<img width="552" height="781" alt="image" src="https://github.com/user-attachments/assets/f9c407ad-4847-439f-8459-3f17bb11861c" />
+<img width="552" height="210" alt="ME_CleanShot 2026-12-20 at 19 14 44" src="https://github.com/user-attachments/assets/d868cc5f-1a08-49d8-8e84-92ce34a4a314" />
+
 
 | Entry | What it does |
 |---|---|
