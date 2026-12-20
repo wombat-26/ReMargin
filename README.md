@@ -173,13 +173,13 @@ The tests need Node 22.18 or newer, which strips TypeScript types natively. The 
 
 | Version | Change |
 |---|---|
-| ReMargin 1.4 | Renamed from Margin to ReMargin, to avoid confusion with other tools of that name. Notes start with a colored dot (🔴 for doubtful claims and undefined abbreviations, 🟠 for the rest). In plain text the bracket sits behind the term and names it again. Notes and the fact-check prefixes follow the language of the draft. The identifier changed, so remove the old ReMargin extension in PopClip. |
+| ReMargin 1.4 | Renamed from Margin to ReMargin, to avoid confusion with other tools of that name. Notes start with a colored dot (🔴 for doubtful claims and undefined abbreviations, 🟠 for the rest). In plain text the bracket sits behind the term and names it again. Notes and the fact-check prefixes follow the language of the draft. |
 | ReMargin 1.3 | **Annotate** now does both: it notes every undefined abbreviation and every finding of the review, each at the phrase it quotes, so the menu stays at three entries. In formatted text (TextEdit, Pages, Word) nothing is replaced any more, the annotated plain text goes to the clipboard, so headings keep their style. |
 | ReMargin 1.2 | New default focus **General** (gaps, clarity, jargon). The result names the focus in its first line and points to Copy checklist in its last. |
 | ReMargin 1.1 | New focus **Fact check**: points at claims to verify. |
 | ReMargin 1.0 | Slimmed down to PopClip's one-click pattern. One click shows all findings at once. The menu has three entries: Annotate, Copy checklist, Readout. Removed: paging, Ignore, the Focus… and More… menus, Compare, Test connection, Start over, the large type setting, and Mistral. The focus is a setting. |
 | ReMargin 0.3 to 0.9.1 | Development versions: findings one at a time, Diátaxis and further focuses, quote check, a trial with Mistral as a second provider. |
-| Sentence Map 0.7 | Renamed from Margin Map. The identifier changed, so remove the old Sentence Map extension in PopClip. |
+| Sentence Map 0.7 | Renamed from Margin Map. |
 | Sentence Map 0.6 | A bar shows the word count of its sentence when the pointer rests on it. |
 | Sentence Map 0.5.1 | Appears whenever the app can cut the selection. Before, it was missing in text fields whenever the clipboard was empty or held something the app cannot paste. |
 | Sentence Map 0.5 | **Move by: Find** (experimental) selects a sentence with the app's own Find, in a fixed handful of key presses. |
